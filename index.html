@@ -960,8 +960,11 @@ function var_blue(){return '#1e40af'}
 
 // ── STATE
 // SA deliverables completed 2026-08-14: arch, NFR, capacity, API inventory, ext-dep, auth/rbac gap, SAST audit
+// SA deliverables completed 2026-08-14 — always override localStorage so page always reflects done state
 let _DONE_DEFAULT={'p1-sa1':true,'p1-sa4':true,'p1-sa5':true,'p2-sa1':true,'p2-sa2':true,'p2-be1':true,'ig03-1':true};
-let state=Object.assign({},_DONE_DEFAULT,JSON.parse(localStorage.getItem('qla-tasks')||'{}'));
+let _saved=JSON.parse(localStorage.getItem('qla-tasks')||'{}');
+let state=Object.assign({},_saved,_DONE_DEFAULT);
+localStorage.setItem('qla-tasks',JSON.stringify(state));
 const TODAY=new Date('2026-08-15');
 let currentTaskId=null;
 let selectedRole=null;
