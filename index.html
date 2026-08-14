@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QLA Go-Live Plan</title>
+<style>
+:root {
+  --blue:#1e40af;--blue-l:#dbeafe;--blue-m:#3b82f6;
+  --red:#dc2626;--red-l:#fee2e2;
+  --amber:#d97706;--amber-l:#fef3c7;
+  --green:#16a34a;--green-l:#dcfce7;
+  --purple:#7c3aed;--purple-l:#ede9fe;
+  --gray:#6b7280;--gray-l:#f3f4f6;
+  --text:#111827;--border:#e5e7eb;--bg:#f1f5f9;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg);color:var(--text);font-size:13px}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#1e3a8a,#1e40af);color:#fff;padding:18px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.hdr h1{font-size:20px;font-weight:800}
+.hdr-sub{font-size:11px;opacity:.75;margin-top:2px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700}
+.pill.red{background:#dc2626;border-color:#dc2626}
+.pill.green{background:#16a34a;border-color:#16a34a}
+.pill.amber{background:#d97706;border-color:#d97706}
+#countdown{font-size:32px;font-weight:900;color:#f87171;line-height:1}
+#countdown span{font-size:12px;color:rgba(255,255,255,.7);display:block;text-align:center}
+
+/* TABS */
+.tabs{background:#fff;border-bottom:2px solid var(--border);padding:0 28px;display:flex;overflow-x:auto;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.tab{padding:12px 16px;cursor:pointer;font-size:12px;font-weight:700;color:var(--gray);border-bottom:3px solid transparent;white-space:nowrap;transition:.15s;user-select:none}
+.tab:hover{color:var(--blue)}
+.tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab .badge{background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:10px;margin-left:4px}
+.tab .prog{font-size:10px;color:#9ca3af;margin-left:4px}
+
+/* LAYOUT */
+.page{display:none;max-width:1120px;margin:20px auto;padding:0 20px}
+.page.active{display:block}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+
+/* CARD */
+.card{background:#fff;border-radius:10px;border:1px solid var(--border);margin-bottom:16px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ch{padding:12px 16px;font-weight:700;font-size:13px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ch.blue{background:var(--blue-l);color:var(--blue)}
+.ch.red{background:var(--red-l);color:var(--red)}
+.ch.amber{background:var(--amber-l);color:var(--amber)}
+.ch.green{background:var(--green-l);color:var(--green)}
+.ch.purple{background:var(--purple-l);color:var(--purple)}
+.ch.gray{background:var(--gray-l);color:#374151}
+.cb{padding:14px 16px}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{background:#fff;border-radius:10px;padding:16px;text-align:center;border:1px solid var(--border);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.stat .n{font-size:32px;font-weight:900;line-height:1;margin-bottom:4px}
+.stat .l{font-size:11px;color:var(--gray);font-weight:600}
+.stat.done .n{color:var(--green)}
+.stat.pend .n{color:var(--blue)}
+.stat.late .n{color:var(--red)}
+.stat.total .n{color:#374151}
+
+/* PROGRESS BAR */
+.prog-bar{background:#e5e7eb;border-radius:6px;height:10px;overflow:hidden;margin:4px 0}
+.prog-fill{height:100%;border-radius:6px;transition:width .4s;min-width:2px}
+.pf-blue{background:var(--blue-m)}
+.pf-green{background:var(--green)}
+.pf-red{background:var(--red)}
+.pf-amber{background:var(--amber)}
+.pf-purple{background:var(--purple)}
+
+/* PHASE CARD */
+.phase-card{border-radius:10px;padding:14px;border:2px solid;cursor:pointer}
+.ph1{border-color:var(--blue-m);background:var(--blue-l)}
+.ph2{border-color:var(--purple);background:var(--purple-l)}
+.ph3{border-color:var(--amber);background:var(--amber-l)}
+.ph4{border-color:var(--red);background:var(--red-l)}
+.phase-card h3{font-size:12px;font-weight:800;margin-bottom:2px}
+.phase-card .dates{font-size:11px;opacity:.75;margin-bottom:8px}
+.phase-card .pc{font-size:11px;font-weight:600;margin-top:6px}
+
+/* CHECKLIST TABLE */
+.task-table{width:100%;border-collapse:collapse}
+.task-table th{background:#f8fafc;padding:8px 12px;text-align:left;font-weight:700;color:#374151;border-bottom:2px solid var(--border);font-size:11px;white-space:nowrap}
+.task-table td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+.task-table tr:hover td{background:#f9fafb}
+.task-table tr.done-row td{opacity:.5;text-decoration:line-through}
+.task-table tr.done-row td.no-strike{text-decoration:none}
+.task-table tr.overdue-row td{background:#fef2f2 !important}
+.task-table tr.overdue-row td.no-strike{color:var(--red);font-weight:700}
+
+/* CHECKBOX */
+.cb-wrap{display:flex;align-items:center;justify-content:center}
+input[type=checkbox]{width:18px;height:18px;cursor:pointer;accent-color:var(--green)}
+
+/* DEADLINE BADGE */
+.dl{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;white-space:nowrap}
+.dl.ok{background:var(--green-l);color:var(--green)}
+.dl.soon{background:var(--amber-l);color:var(--amber)}
+.dl.late{background:var(--red-l);color:var(--red)}
+.dl.done{background:var(--gray-l);color:var(--gray)}
+
+/* TRACK HEADER */
+.track-h{display:flex;align-items:center;gap:8px;padding:10px 14px;font-weight:800;font-size:12px;border-radius:6px 6px 0 0}
+.track-body{border:1px solid var(--border);border-top:none;border-radius:0 0 6px 6px;margin-bottom:14px;overflow:hidden}
+.contingency{background:var(--amber-l);border-top:1px solid #fde68a;padding:8px 14px;font-size:11px;color:#92400e}
+
+.r-sa{background:var(--blue-l);color:var(--blue)}
+.r-tl{background:var(--green-l);color:#15803d}
+.r-devops{background:#fed7aa;color:#c2410c}
+.r-infra{background:#e0f2fe;color:#0369a1}
+.r-dba{background:var(--purple-l);color:var(--purple)}
+.r-seceng{background:var(--red-l);color:var(--red)}
+.r-be{background:#d1fae5;color:#065f46}
+.r-qa{background:#fef9c3;color:#854d0e}
+.r-pm{background:#fce7f3;color:#9d174d}
+.r-ba{background:#f0fdf4;color:#166534}
+.r-neteng{background:#e0e7ff;color:#3730a3}
+
+/* GANTT */
+.gantt{overflow-x:auto}
+.gantt-wrap{min-width:700px}
+.gantt-hdr{display:grid;grid-template-columns:100px 1fr;gap:0;margin-bottom:4px}
+.gantt-weeks{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.gantt-wk{background:var(--blue);color:#fff;text-align:center;padding:6px 4px;font-size:10px;font-weight:700;border-radius:4px}
+.gantt-wk.milestone{background:var(--red)}
+.gantt-row{display:grid;grid-template-columns:100px 1fr;gap:0;margin-bottom:3px;align-items:center}
+.gantt-role{font-size:11px;font-weight:700;padding:0 8px 0 0;text-align:right;color:#374151}
+.gantt-track{position:relative;height:24px;background:#f1f5f9;border-radius:4px;overflow:hidden}
+.gantt-bar{position:absolute;height:100%;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:700;color:#fff;overflow:hidden;white-space:nowrap;opacity:.9}
+.gantt-bar:hover{opacity:1}
+.gb-ph1{background:var(--blue-m)}
+.gb-ph2{background:var(--purple)}
+.gb-ph3{background:var(--amber)}
+.gb-ph4{background:var(--red)}
+.gb-crit{background:#b91c1c}
+.gantt-today{position:absolute;top:0;bottom:0;width:2px;background:rgba(220,38,38,.7);z-index:10}
+.gantt-sep{display:flex;gap:12px;font-size:10px;margin-top:8px;flex-wrap:wrap}
+.gantt-legend{display:flex;align-items:center;gap:4px}
+.gl-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0}
+
+/* TODAY CARD */
+.today-list{list-style:none}
+.today-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #f1f5f9}
+.today-item:last-child{border-bottom:none}
+.today-role{font-size:10px;font-weight:700;padding:2px 6px;border-radius:3px;white-space:nowrap}
+.today-text{flex:1;font-size:12px}
+.today-dl{font-size:11px;font-weight:700}
+
+/* GATE STATUS */
+.gate-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.gate-card{border-radius:8px;padding:12px;text-align:center;border:2px solid}
+.gate-card h4{font-size:11px;font-weight:800;margin-bottom:4px}
+.gate-card .gd{font-size:16px;font-weight:900;margin-bottom:4px}
+.gate-card .gs{font-size:11px;font-weight:700}
+.gc-ok{border-color:var(--green);background:var(--green-l)}
+.gc-ok .gs{color:var(--green)}
+.gc-pend{border-color:var(--amber);background:var(--amber-l)}
+.gc-pend .gs{color:var(--amber)}
+.gc-risk{border-color:var(--red);background:var(--red-l)}
+.gc-risk .gs{color:var(--red)}
+.gc-future{border-color:#d1d5db;background:var(--gray-l)}
+.gc-future .gs{color:var(--gray)}
+
+/* SCOPE BOX */
+.scope-box{background:var(--amber-l);border:2px solid var(--amber);border-radius:10px;padding:16px;margin-bottom:16px}
+.scope-box h2{color:#92400e;font-size:14px;margin-bottom:10px;font-weight:800}
+.scope-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scope-yes{background:var(--green-l);border:1px solid #86efac;border-radius:8px;padding:10px}
+.scope-no{background:var(--red-l);border:1px solid #fca5a5;border-radius:8px;padding:10px}
+.scope-yes h3{color:var(--green);font-size:11px;margin-bottom:6px}
+.scope-no h3{color:var(--red);font-size:11px;margin-bottom:6px}
+.scope-yes li,.scope-no li{font-size:12px;margin-left:16px;margin-bottom:3px}
+
+/* TABLES */
+table.std{width:100%;border-collapse:collapse;font-size:12px}
+table.std th{background:#f8fafc;padding:8px 12px;text-align:left;font-weight:700;color:#374151;border-bottom:2px solid var(--border);font-size:11px}
+table.std td{padding:8px 12px;border-bottom:1px solid #f1f5f9;vertical-align:top}
+table.std tr:last-child td{border-bottom:none}
+table.std tr:hover td{background:#f9fafb}
+
+/* RACI */
+.raci-wrap{overflow-x:auto}
+table.raci{border-collapse:collapse;font-size:11px}
+table.raci th,table.raci td{border:1px solid var(--border);padding:6px 10px;text-align:center;white-space:nowrap}
+table.raci th{background:#1e40af;color:#fff;font-weight:700}
+table.raci th.del{background:#374151;text-align:left}
+table.raci td.del{text-align:left;font-weight:600;background:#f8fafc;white-space:normal}
+.r{background:#fee2e2;color:#dc2626;font-weight:800;border-radius:3px;padding:1px 4px}
+.a{background:#fef3c7;color:#b45309;font-weight:800;border-radius:3px;padding:1px 4px}
+.c{background:#dbeafe;color:#1e40af;font-weight:700;border-radius:3px;padding:1px 4px}
+.i{background:#f3f4f6;color:#6b7280;font-weight:600;border-radius:3px;padding:1px 4px}
+
+/* ISSUE CARD */
+.issue{border-radius:10px;margin-bottom:16px;overflow:hidden;border:2px solid var(--red)}
+.issue.amber{border-color:var(--amber)}
+.issue-hdr{background:var(--red);color:#fff;padding:10px 16px;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+.issue.amber .issue-hdr{background:var(--amber)}
+.issue-desc{background:#fff5f5;padding:10px 16px;font-size:12px;color:#374151;border-bottom:1px solid #fecaca}
+.issue.amber .issue-desc{background:#fffbeb;border-color:#fde68a}
+
+/* FILTER BAR */
+.filter-bar{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filter-btn{padding:5px 14px;border-radius:20px;border:2px solid var(--border);background:#fff;cursor:pointer;font-size:12px;font-weight:600;color:var(--gray);transition:.15s}
+.filter-btn:hover,.filter-btn.active{border-color:var(--blue);color:var(--blue);background:var(--blue-l)}
+.filter-btn.f-done.active{border-color:var(--green);color:var(--green);background:var(--green-l)}
+.filter-btn.f-late.active{border-color:var(--red);color:var(--red);background:var(--red-l)}
+
+/* COMMS */
+.comm-phase{font-size:11px;font-weight:800;padding:3px 8px;border-radius:4px;white-space:nowrap;display:inline-block}
+.cp1{background:var(--blue-l);color:var(--blue)}
+.cp2{background:var(--purple-l);color:var(--purple)}
+.cp3{background:var(--amber-l);color:var(--amber)}
+.cp4{background:var(--red-l);color:var(--red)}
+
+/* NOTE */
+.note{background:var(--amber-l);border-left:3px solid var(--amber);padding:8px 12px;font-size:12px;border-radius:0 4px 4px 0;margin:8px 0}
+.alert-red{background:var(--red-l);border-left:3px solid var(--red);padding:8px 12px;font-size:12px;border-radius:0 4px 4px 0;margin:8px 0;color:#b91c1c;font-weight:600}
+
+.resource-empty{color:var(--red);font-weight:700}
+
+@media(max-width:768px){.stat-grid{grid-template-columns:repeat(2,1fr)}.grid2,.scope-grid{grid-template-columns:1fr}.grid4,.gate-grid{grid-template-columns:1fr 1fr}.page{padding:0 12px}.tabs{padding:0 12px}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div>
+    <h1>🏛 QLA — Go-Live Master Plan</h1>
+    <div class="hdr-sub">Director Level · Cập nhật 2026-08-14 · Gitea: 10.1.84.34</div>
+    <div class="pills" style="margin-top:8px">
+      <div class="pill red">Sep 15 = Pilot 10 tòa</div>
+      <div class="pill amber">Wave Full: Oct–Dec</div>
+      <div class="pill">393 Tòa · 800+ User</div>
+      <div class="pill green">P0-08 Fixed ✓</div>
+    </div>
+  </div>
+  <div style="text-align:center">
+    <div id="countdown">--</div>
+    <span style="font-size:11px;color:rgba(255,255,255,.7);display:block">ngày đến Pilot Gate</span>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="showTab('dash')">📊 Dashboard</div>
+  <div class="tab" onclick="showTab('issues')">🔴 Issue Gấp <span class="badge">6</span></div>
+  <div class="tab" onclick="showTab('phase1')">Phase 1 <span class="prog" id="pp1"></span></div>
+  <div class="tab" onclick="showTab('phase2')">Phase 2 <span class="prog" id="pp2"></span></div>
+  <div class="tab" onclick="showTab('phase3')">Phase 3 <span class="prog" id="pp3"></span></div>
+  <div class="tab" onclick="showTab('phase4')">Phase 4 <span class="prog" id="pp4"></span></div>
+  <div class="tab" onclick="showTab('gantt')">📅 Gantt</div>
+  <div class="tab" onclick="showTab('raci')">👥 RACI</div>
+  <div class="tab" onclick="showTab('comms')">📢 Communication</div>
+  <div class="tab" onclick="showTab('overview')">📋 Tổng quan</div>
+</div>
+
+<!-- ══════════════ DASHBOARD ══════════════ -->
+<div id="tab-dash" class="page active">
+
+  <div class="stat-grid">
+    <div class="stat total"><div class="n" id="s-total">0</div><div class="l">Tổng Tasks</div></div>
+    <div class="stat done"><div class="n" id="s-done">0</div><div class="l">✅ Đã Xong</div></div>
+    <div class="stat pend"><div class="n" id="s-pend">0</div><div class="l">⏳ Đang Làm</div></div>
+    <div class="stat late"><div class="n" id="s-late">0</div><div class="l">🔴 Trễ Hạn</div></div>
+  </div>
+
+  <!-- Phase progress -->
+  <div class="card">
+    <div class="ch blue">📊 Tiến độ theo Phase</div>
+    <div class="cb">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;font-weight:700">
+            <span style="color:var(--blue)">Phase 1 — Foundation (Aug 14–28)</span>
+            <span id="ph1-pct" style="color:var(--blue)">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill pf-blue" id="ph1-bar" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:2px" id="ph1-cnt"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;font-weight:700">
+            <span style="color:var(--purple)">Phase 2 — Security + Staging (Aug 21–Sep 7)</span>
+            <span id="ph2-pct" style="color:var(--purple)">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill pf-purple" id="ph2-bar" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:2px" id="ph2-cnt"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;font-weight:700">
+            <span style="color:var(--amber)">Phase 3 — Validation (Sep 1–14)</span>
+            <span id="ph3-pct" style="color:var(--amber)">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill pf-amber" id="ph3-bar" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:2px" id="ph3-cnt"></div>
+        </div>
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:12px;font-weight:700">
+            <span style="color:var(--red)">Phase 4 — Pilot (Sep 15+)</span>
+            <span id="ph4-pct" style="color:var(--red)">0%</span>
+          </div>
+          <div class="prog-bar"><div class="prog-fill pf-red" id="ph4-bar" style="width:0%"></div></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:2px" id="ph4-cnt"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <!-- Today's priorities -->
+    <div class="card">
+      <div class="ch red">🎯 Cần làm hôm nay & tuần này</div>
+      <div class="cb" style="padding:0 16px">
+        <ul class="today-list" id="today-list"></ul>
+      </div>
+    </div>
+
+    <!-- Gate Status -->
+    <div class="card">
+      <div class="ch blue">🚦 Gate Status</div>
+      <div class="cb">
+        <div class="gate-grid">
+          <div class="gate-card gc-pend">
+            <h4>Foundation</h4>
+            <div class="gd" style="color:var(--amber)">Aug 28</div>
+            <div class="gs">⏳ Đang làm</div>
+          </div>
+          <div class="gate-card gc-risk">
+            <h4>Staging</h4>
+            <div class="gd" style="color:var(--red)">Sep 1</div>
+            <div class="gs">🔴 At Risk</div>
+          </div>
+          <div class="gate-card gc-future">
+            <h4>Security</h4>
+            <div class="gd">Sep 7</div>
+            <div class="gs">⬜ Chưa tới</div>
+          </div>
+          <div class="gate-card gc-future">
+            <h4>Pilot Go/No-Go</h4>
+            <div class="gd">Sep 14</div>
+            <div class="gs">⬜ Chưa tới</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave Timeline -->
+  <div class="card">
+    <div class="ch blue">🌊 Wave Roadmap</div>
+    <div class="cb">
+      <div class="grid4">
+        <div class="phase-card ph1">
+          <h3 style="color:var(--blue)">🔬 Pilot Gate</h3>
+          <div class="dates">Sep 15, 2026</div>
+          <div><strong>10 tòa</strong> thí điểm</div>
+          <div style="font-size:11px;margin-top:4px">War room · Hypercare 2 tuần</div>
+        </div>
+        <div class="phase-card ph2">
+          <h3 style="color:var(--purple)">Wave 1</h3>
+          <div class="dates">Oct 15, 2026</div>
+          <div><strong>50 tòa</strong> · Region 1</div>
+          <div style="font-size:11px;margin-top:4px">10 tòa/ngày × 5 ngày</div>
+        </div>
+        <div class="phase-card ph3">
+          <h3 style="color:var(--amber)">Wave 2</h3>
+          <div class="dates">Nov 15, 2026</div>
+          <div><strong>150 tòa</strong> · Region 2+3</div>
+          <div style="font-size:11px;margin-top:4px">20 tòa/ngày × 7 ngày</div>
+        </div>
+        <div class="phase-card" style="border-color:#6b7280;background:var(--gray-l)">
+          <h3 style="color:#374151">Wave 3</h3>
+          <div class="dates">Dec 15, 2026</div>
+          <div><strong>193 tòa</strong> còn lại</div>
+          <div style="font-size:11px;margin-top:4px">Full 393 tòa · Completed</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════ ISSUE GẤP ══════════════ -->
+<div id="tab-issues" class="page">
+  <div class="alert-red">⏰ Owner PHẢI confirm action plan trước Aug 16 (48h từ hôm nay). Đây là existential risks — không giải quyết = plan vô nghĩa.</div>
+
+  <div class="issue">
+    <div class="issue-hdr">🔴 IG-01 — LIÊM = SPOF DBA · CRITICAL · Action ngay hôm nay</div>
+    <div class="issue-desc">Toàn bộ schema Oracle, stored proc, data model nằm trong đầu 1 người. Liêm nghỉ/bệnh → không ai deploy, không ai debug DB production. <strong>Rủi ro không phải lý thuyết.</strong></div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>#</th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig01-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-1',this)"></td><td>1</td><td>Họp Liêm 1:1, confirm commitment đến Nov</td><td>PM</td><td class="no-strike"><span class="dl" id="dl-ig01-1">Aug 15</span></td></tr>
+        <tr id="tr-ig01-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-2',this)"></td><td>2</td><td>Liêm viết DB Runbook v1: schema chính, stored proc, common issues</td><td>Liêm</td><td class="no-strike"><span class="dl" id="dl-ig01-2">Aug 21</span></td></tr>
+        <tr id="tr-ig01-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-3',this)"></td><td>3</td><td><strong>Chỉ định 1 người backup DBA — họp 3 buổi/tuần với Liêm</strong></td><td>PM</td><td class="no-strike"><span class="dl" id="dl-ig01-3">Aug 16</span></td></tr>
+        <tr id="tr-ig01-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-4',this)"></td><td>4</td><td>Backup DBA shadow Liêm trong mọi task DB từ W1</td><td>DBA backup</td><td class="no-strike"><span class="dl" id="dl-ig01-4">Aug 18</span></td></tr>
+        <tr id="tr-ig01-5"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-5',this)"></td><td>5</td><td>Backup DBA tự làm 1 task DB độc lập (validate KT)</td><td>DBA backup</td><td class="no-strike"><span class="dl" id="dl-ig01-5">Aug 28</span></td></tr>
+        <tr id="tr-ig01-6"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig01-6',this)"></td><td>6</td><td>Nếu không có người nội bộ: đề xuất thuê DBA tư vấn ngoài</td><td>PM</td><td class="no-strike"><span class="dl" id="dl-ig01-6">Aug 16</span></td></tr>
+      </table>
+      <div class="contingency">⚠️ Aug 21 backup DBA chưa được chỉ định → escalate Level 3 (Management)</div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-hdr">🔴 IG-02 — Không có Staging Environment · Hard deadline Sep 1</div>
+    <div class="issue-desc">QA không test được, pentest không có target. Staging trễ = toàn bộ timeline sụp.</div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig02-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig02-1',this)"></td><td>Confirm spec Staging: CPU/RAM/Disk (≥70% PROD)</td><td>SA + Infra</td><td class="no-strike"><span class="dl" id="dl-ig02-1">Aug 16</span></td></tr>
+        <tr id="tr-ig02-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig02-2',this)"></td><td>Provision server/VM Staging</td><td>Infra</td><td class="no-strike"><span class="dl" id="dl-ig02-2">Aug 21</span></td></tr>
+        <tr id="tr-ig02-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig02-3',this)"></td><td>Deploy application stack lên Staging</td><td>DevOps</td><td class="no-strike"><span class="dl" id="dl-ig02-3">Aug 28</span></td></tr>
+        <tr id="tr-ig02-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig02-4',this)"></td><td><strong>Smoke test: app chạy, login được</strong></td><td>DevOps + QA</td><td class="no-strike"><span class="dl" id="dl-ig02-4">Sep 1</span></td></tr>
+      </table>
+      <div class="contingency">⚠️ Sep 5 chưa live → họp khẩn PM + Management, xem xét dời Sep 15 → Sep 22</div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-hdr">🔴 IG-03 — Pentest Chưa Làm · Bắt đầu W1 (không chờ Staging)</div>
+    <div class="issue-desc">Pentest W3 tìm Critical → chỉ còn 1 tuần fix → không kịp. Phát hiện sớm = còn thời gian fix.</div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig03-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig03-1',this)"></td><td><strong>SAST + Dependency scan (không cần Staging)</strong></td><td>SecEng</td><td class="no-strike"><span class="dl" id="dl-ig03-1">Aug 21</span></td></tr>
+        <tr id="tr-ig03-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig03-2',this)"></td><td>Vulnerability Scan môi trường DEV hiện tại</td><td>SecEng</td><td class="no-strike"><span class="dl" id="dl-ig03-2">Aug 21</span></td></tr>
+        <tr id="tr-ig03-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig03-3',this)"></td><td>Penetration Test trên Staging</td><td>SecEng</td><td class="no-strike"><span class="dl" id="dl-ig03-3">Sep 5</span></td></tr>
+        <tr id="tr-ig03-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig03-4',this)"></td><td>Fix Critical/High + Retest trước Sep 10</td><td>BE + SecEng</td><td class="no-strike"><span class="dl" id="dl-ig03-4">Sep 10</span></td></tr>
+      </table>
+      <div class="contingency">⚠️ Critical tồn tại sau Sep 10 → Pilot Gate bị block. Không launch.</div>
+    </div>
+  </div>
+
+  <div class="issue">
+    <div class="issue-hdr">🔴 IG-04 — Không Có CI/CD · Deploy thủ công = rủi ro cao</div>
+    <div class="issue-desc">Minimum viable: build pipeline + deploy Staging + rollback script. Cần xong trước Sep 1.</div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig04-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig04-1',this)"></td><td>Build pipeline: commit → build → artifact</td><td>DevOps</td><td class="no-strike"><span class="dl" id="dl-ig04-1">Aug 21</span></td></tr>
+        <tr id="tr-ig04-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig04-2',this)"></td><td>Deploy pipeline: artifact → Staging tự động</td><td>DevOps</td><td class="no-strike"><span class="dl" id="dl-ig04-2">Aug 28</span></td></tr>
+        <tr id="tr-ig04-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig04-3',this)"></td><td><strong>Rollback procedure tested thực tế</strong></td><td>DevOps + TL</td><td class="no-strike"><span class="dl" id="dl-ig04-3">Sep 1</span></td></tr>
+        <tr id="tr-ig04-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig04-4',this)"></td><td>PROD pipeline với manual approval gate</td><td>DevOps</td><td class="no-strike"><span class="dl" id="dl-ig04-4">Sep 7</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue amber">
+    <div class="issue-hdr">🟡 IG-05 — Network 393 Tòa Chưa Verify · Song song từ W1</div>
+    <div class="issue-desc">40% tòa không vào được ngày go-live = thảm họa uy tín. Làm song song với dev, không chờ.</div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig05-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig05-1',this)"></td><td>Lấy danh sách 393 tòa + IP/domain từng tòa</td><td>BA + NetEng</td><td class="no-strike"><span class="dl" id="dl-ig05-1">Aug 18</span></td></tr>
+        <tr id="tr-ig05-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig05-2',this)"></td><td>Chia 393 tòa thành batch 50 theo region</td><td>NetEng + PM</td><td class="no-strike"><span class="dl" id="dl-ig05-2">Aug 21</span></td></tr>
+        <tr id="tr-ig05-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig05-3',this)"></td><td><strong>Verify connectivity 10 tòa pilot 100%</strong></td><td>NetEng</td><td class="no-strike"><span class="dl" id="dl-ig05-3">Sep 7</span></td></tr>
+        <tr id="tr-ig05-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig05-4',this)"></td><td>Các batch còn lại verify song song, báo cáo hàng tuần</td><td>NetEng</td><td class="no-strike"><span class="dl" id="dl-ig05-4">Nov 1</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="issue amber">
+    <div class="issue-hdr">🟡 IG-06 — 80 Báo Cáo Thống Kê Chưa Confirm Mapping</div>
+    <div class="issue-desc">Mapping sai → báo cáo sai → KH reject UAT. Phụ thuộc Liêm (data model).</div>
+    <div class="track-body">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Action</th><th>Owner</th><th>Deadline</th></tr>
+        <tr id="tr-ig06-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig06-1',this)"></td><td>BA họp Liêm, confirm từng báo cáo có đủ data source</td><td>BA + Liêm</td><td class="no-strike"><span class="dl" id="dl-ig06-1">Aug 21</span></td></tr>
+        <tr id="tr-ig06-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig06-2',this)"></td><td>List báo cáo chưa có data → ưu tiên fix hoặc defer</td><td>SA + PM</td><td class="no-strike"><span class="dl" id="dl-ig06-2">Aug 23</span></td></tr>
+        <tr id="tr-ig06-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('ig06-3',this)"></td><td>Báo cáo defer → thông báo KH, lấy chữ ký chấp nhận</td><td>PM + BA</td><td class="no-strike"><span class="dl" id="dl-ig06-3">Aug 28</span></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHASE 1 ══════════════ -->
+<div id="tab-phase1" class="page">
+  <div class="card"><div class="ch blue">Phase 1 — Foundation · Aug 14–28 · <span style="color:var(--red)">Ưu tiên tuyệt đối W1: Liêm KT + SAST + Staging spec</span></div>
+  <div class="cb">
+    <div class="filter-bar">
+      <span style="font-size:12px;font-weight:600;color:var(--gray)">Lọc:</span>
+      <button class="filter-btn active" onclick="filterPhase('phase1','all',this)">Tất cả</button>
+      <button class="filter-btn f-done" onclick="filterPhase('phase1','done',this)">✅ Xong</button>
+      <button class="filter-btn f-late" onclick="filterPhase('phase1','late',this)">🔴 Trễ</button>
+      <button class="filter-btn" onclick="filterPhase('phase1','pend',this)">⏳ Chưa xong</button>
+    </div>
+  </div></div>
+
+  <div class="track-h r-dba">🟣 DBA — Liêm KT (PHẢI START HÔM NAY)</div>
+  <div class="track-body">
+    <table class="task-table" data-phase="phase1">
+      <tr><th style="width:36px"></th><th>Task</th><th>Owner</th><th>Deadline</th></tr>
+      <tr id="tr-p1-kt1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-kt1',this)"></td><td><strong>Liêm viết DB Runbook v1: schema, stored proc, migration notes</strong></td><td>Liêm</td><td class="no-strike"><span class="dl" id="dl-p1-kt1">Aug 21</span></td></tr>
+      <tr id="tr-p1-kt2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-kt2',this)"></td><td><strong>Backup DBA chỉ định + bắt đầu shadow Liêm</strong></td><td>PM</td><td class="no-strike"><span class="dl" id="dl-p1-kt2">Aug 16</span></td></tr>
+      <tr id="tr-p1-kt3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-kt3',this)"></td><td>Backup DBA tự làm 1 task DB độc lập (validate KT)</td><td>DBA backup</td><td class="no-strike"><span class="dl" id="dl-p1-kt3">Aug 28</span></td></tr>
+      <tr id="tr-p1-db1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-db1',this)"></td><td>Inventory toàn bộ Database + Mapping app↔DB</td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p1-db1">Aug 21</span></td></tr>
+      <tr id="tr-p1-db2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-db2',this)"></td><td>DB architecture · Connection pool · Slow query</td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p1-db2">Aug 25</span></td></tr>
+      <tr id="tr-p1-db3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-db3',this)"></td><td>Review backup + <strong>Restore Test thực tế</strong></td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p1-db3">Aug 28</span></td></tr>
+      <tr id="tr-p1-db4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-db4',this)"></td><td>Index review · Transaction / Lock / Deadlock analysis</td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p1-db4">Aug 28</span></td></tr>
+    </table>
+    <div class="contingency">Contingency: Aug 21 chưa có backup DBA → PM escalate Management. Liêm từ chối KT → họp 3 bên ngay.</div>
+  </div>
+
+  <div class="track-h r-seceng">🔴 SecEng — SAST + Scan W1 (không chờ Staging)</div>
+  <div class="track-body">
+    <table class="task-table" data-phase="phase1">
+      <tr><th style="width:36px"></th><th>Task</th><th>Output</th><th>Deadline</th></tr>
+      <tr id="tr-p1-sec1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sec1',this)"></td><td><strong>Source Code Scan (SAST) trên repo hiện tại</strong></td><td>SAST report</td><td class="no-strike"><span class="dl" id="dl-p1-sec1">Aug 21</span></td></tr>
+      <tr id="tr-p1-sec2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sec2',this)"></td><td>Dependency Scan (OWASP, CVE)</td><td>SCA report</td><td class="no-strike"><span class="dl" id="dl-p1-sec2">Aug 21</span></td></tr>
+      <tr id="tr-p1-sec3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sec3',this)"></td><td>Vulnerability Scan môi trường DEV</td><td>Vuln report</td><td class="no-strike"><span class="dl" id="dl-p1-sec3">Aug 21</span></td></tr>
+      <tr id="tr-p1-sec4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sec4',this)"></td><td>Fix Critical/High từ scan + Retest</td><td>Fix confirmed</td><td class="no-strike"><span class="dl" id="dl-p1-sec4">Aug 28</span></td></tr>
+    </table>
+    <div class="contingency">Contingency: SAST tìm Critical → fix trước Aug 28, không đợi Phase 2.</div>
+  </div>
+
+  <div class="track-h r-sa">🔵 SA — Architecture Review</div>
+  <div class="track-body">
+    <table class="task-table" data-phase="phase1">
+      <tr><th style="width:36px"></th><th>Task</th><th>Output</th><th>Deadline</th></tr>
+      <tr id="tr-p1-sa1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sa1',this)"></td><td>AS-IS architecture + Overall arch diagram</td><td>Arch diagram</td><td class="no-strike"><span class="dl" id="dl-p1-sa1">Aug 21</span></td></tr>
+      <tr id="tr-p1-sa2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sa2',this)"></td><td>Module inventory · Dependency map · SPOF · Bottleneck</td><td>Full arch docs</td><td class="no-strike"><span class="dl" id="dl-p1-sa2">Aug 25</span></td></tr>
+      <tr id="tr-p1-sa3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sa3',this)"></td><td>Top 10 Technical Risks & Recovery Plan</td><td>Risk register</td><td class="no-strike"><span class="dl" id="dl-p1-sa3">Aug 21</span></td></tr>
+      <tr id="tr-p1-sa4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sa4',this)"></td><td><strong>SLA / NFR · Concurrent users · Peak load</strong></td><td>NFR document</td><td class="no-strike"><span class="dl" id="dl-p1-sa4">Aug 23</span></td></tr>
+      <tr id="tr-p1-sa5" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-sa5',this)"></td><td>Capacity planning · Sizing PROD</td><td>Capacity plan</td><td class="no-strike"><span class="dl" id="dl-p1-sa5">Aug 28</span></td></tr>
+    </table>
+    <div class="contingency">Note: NFR doc phải xong Aug 23 — QA cần để setup load test scripts.</div>
+  </div>
+
+  <div class="grid2">
+    <div>
+      <div class="track-h r-devops">🟠 DevOps — CI/CD (Hard: Sep 1)</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase1">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p1-dv1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-dv1',this)"></td><td>CI/CD audit + Gap analysis</td><td class="no-strike"><span class="dl" id="dl-p1-dv1">Aug 21</span></td></tr>
+          <tr id="tr-p1-dv2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-dv2',this)"></td><td><strong>Build pipeline: commit → artifact</strong></td><td class="no-strike"><span class="dl" id="dl-p1-dv2">Aug 25</span></td></tr>
+          <tr id="tr-p1-dv3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-dv3',this)"></td><td><strong>Deploy pipeline → Staging + Rollback tested</strong></td><td class="no-strike"><span class="dl" id="dl-p1-dv3">Sep 1</span></td></tr>
+          <tr id="tr-p1-dv4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-dv4',this)"></td><td>Deploy Checklist + Downtime window doc</td><td class="no-strike"><span class="dl" id="dl-p1-dv4">Aug 28</span></td></tr>
+        </table>
+        <div class="contingency">Aug 25 pipeline chưa build → drop mọi thứ, focus 100%.</div>
+      </div>
+
+      <div class="track-h r-pm" style="margin-top:14px">🟠 PM — Planning Foundation</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase1">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p1-pm1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-pm1',this)"></td><td><strong class="resource-empty">Confirm tên người từng role [Chưa điền]</strong></td><td class="no-strike"><span class="dl" id="dl-p1-pm1">Aug 16</span></td></tr>
+          <tr id="tr-p1-pm2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-pm2',this)"></td><td><strong>Chọn 10 tòa pilot, confirm với KH</strong></td><td class="no-strike"><span class="dl" id="dl-p1-pm2">Aug 18</span></td></tr>
+          <tr id="tr-p1-pm3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-pm3',this)"></td><td>Go/No-Go Criteria + Wave Plan + Cutover Plan</td><td class="no-strike"><span class="dl" id="dl-p1-pm3">Aug 28</span></td></tr>
+          <tr id="tr-p1-pm4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-pm4',this)"></td><td>Feature Freeze date announced (Sep 8)</td><td class="no-strike"><span class="dl" id="dl-p1-pm4">Aug 18</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="track-h r-infra">🔵 Infra — Staging Hard Sep 1</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase1">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p1-if1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-if1',this)"></td><td>Infra inventory · Version matrix</td><td class="no-strike"><span class="dl" id="dl-p1-if1">Aug 21</span></td></tr>
+          <tr id="tr-p1-if2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-if2',this)"></td><td><strong>Provision Staging server/VM</strong></td><td class="no-strike"><span class="dl" id="dl-p1-if2">Aug 21</span></td></tr>
+          <tr id="tr-p1-if3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-if3',this)"></td><td><strong>Deploy app stack lên Staging</strong></td><td class="no-strike"><span class="dl" id="dl-p1-if3">Aug 28</span></td></tr>
+          <tr id="tr-p1-if4" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-if4',this)"></td><td>Capacity report từng môi trường</td><td class="no-strike"><span class="dl" id="dl-p1-if4">Aug 23</span></td></tr>
+        </table>
+        <div class="contingency">Aug 21 chưa có server → PM escalate, xem xét cloud tạm.</div>
+      </div>
+
+      <div class="track-h r-tl" style="margin-top:14px">🟢 TL — Code Inventory</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase1">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p1-tl1" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-tl1',this)"></td><td>Kiểm kê repo + Mapping repo↔module↔owner</td><td class="no-strike"><span class="dl" id="dl-p1-tl1">Aug 21</span></td></tr>
+          <tr id="tr-p1-tl2" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-tl2',this)"></td><td>Build check + Branch strategy + Versioning</td><td class="no-strike"><span class="dl" id="dl-p1-tl2">Aug 25</span></td></tr>
+          <tr id="tr-p1-tl3" data-phase="phase1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p1-tl3',this)"></td><td>Orphan components + EOL libs + Tech debt register</td><td class="no-strike"><span class="dl" id="dl-p1-tl3">Aug 28</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHASE 2 ══════════════ -->
+<div id="tab-phase2" class="page">
+  <div class="card"><div class="ch purple">Phase 2 — Security + Staging + Integration · Aug 21–Sep 7 · <span style="color:var(--red)">Hard: Sep 1 Staging live</span></div>
+  <div class="cb">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPhase('phase2','all',this)">Tất cả</button>
+      <button class="filter-btn f-done" onclick="filterPhase('phase2','done',this)">✅ Xong</button>
+      <button class="filter-btn f-late" onclick="filterPhase('phase2','late',this)">🔴 Trễ</button>
+      <button class="filter-btn" onclick="filterPhase('phase2','pend',this)">⏳ Chưa xong</button>
+    </div>
+  </div></div>
+
+  <div class="grid2">
+    <div>
+      <div class="track-h r-devops">🟠 DevOps + Infra — Staging Ready (Hard: Sep 1)</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase2">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p2-dv1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-dv1',this)"></td><td><strong>Deploy full app stack Staging</strong></td><td class="no-strike"><span class="dl" id="dl-p2-dv1">Aug 28</span></td></tr>
+          <tr id="tr-p2-dv2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-dv2',this)"></td><td><strong>Staging parity với PROD confirmed</strong></td><td class="no-strike"><span class="dl" id="dl-p2-dv2">Sep 1</span></td></tr>
+          <tr id="tr-p2-dv3" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-dv3',this)"></td><td>Config diff STAGING vs PROD · Environment Matrix</td><td class="no-strike"><span class="dl" id="dl-p2-dv3">Sep 1</span></td></tr>
+          <tr id="tr-p2-dv4" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-dv4',this)"></td><td>Approval gate PROD · DB migration trong CI/CD</td><td class="no-strike"><span class="dl" id="dl-p2-dv4">Sep 5</span></td></tr>
+          <tr id="tr-p2-dv5" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-dv5',this)"></td><td>Security scan tích hợp pipeline · Release note template</td><td class="no-strike"><span class="dl" id="dl-p2-dv5">Sep 7</span></td></tr>
+        </table>
+        <div class="contingency">Sep 1 chưa ready → DevOps drop mọi thứ khác, focus 100% staging.</div>
+      </div>
+
+      <div class="track-h r-sa" style="margin-top:14px">🔵 SA + BE — Integration Audit</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase2">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p2-sa1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sa1',this)"></td><td>API inventory toàn bộ + Producer/consumer map</td><td class="no-strike"><span class="dl" id="dl-p2-sa1">Sep 1</span></td></tr>
+          <tr id="tr-p2-sa2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sa2',this)"></td><td>External dep (C06, VNPT, SSO) · Critical integration path</td><td class="no-strike"><span class="dl" id="dl-p2-sa2">Sep 5</span></td></tr>
+          <tr id="tr-p2-be1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-be1',this)"></td><td>Auth/authz gap list · RBAC review</td><td class="no-strike"><span class="dl" id="dl-p2-be1">Sep 3</span></td></tr>
+        </table>
+      </div>
+    </div>
+    <div>
+      <div class="track-h r-seceng">🔴 SecEng — Full Audit (Pentest sau Sep 1)</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase2">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p2-sec1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sec1',this)"></td><td>Auth · Privileged account · Credential · Secret mgmt</td><td class="no-strike"><span class="dl" id="dl-p2-sec1">Aug 28</span></td></tr>
+          <tr id="tr-p2-sec2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sec2',this)"></td><td>Network security · TLS audit · Audit log</td><td class="no-strike"><span class="dl" id="dl-p2-sec2">Sep 3</span></td></tr>
+          <tr id="tr-p2-sec3" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sec3',this)"></td><td><strong>Penetration Test trên Staging</strong></td><td class="no-strike"><span class="dl" id="dl-p2-sec3">Sep 5</span></td></tr>
+          <tr id="tr-p2-sec4" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-sec4',this)"></td><td>Encryption at rest · Security log review</td><td class="no-strike"><span class="dl" id="dl-p2-sec4">Sep 5</span></td></tr>
+        </table>
+        <div class="contingency">Pentest critical sau Sep 5 → fix ngay W4.</div>
+      </div>
+
+      <div class="track-h r-dba" style="margin-top:14px">🟣 DBA · 🌐 NetEng · 🟡 PM+BA</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase2">
+          <tr><th style="width:36px"></th><th>Task</th><th>Owner</th><th>Deadline</th></tr>
+          <tr id="tr-p2-db1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-db1',this)"></td><td>DB migration process · DEV/TEST dùng PROD data?</td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p2-db1">Aug 28</span></td></tr>
+          <tr id="tr-p2-db2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-db2',this)"></td><td>Schema review · Data encryption plan</td><td>DBA</td><td class="no-strike"><span class="dl" id="dl-p2-db2">Sep 7</span></td></tr>
+          <tr id="tr-p2-net1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-net1',this)"></td><td>DNS/domain/cert · Connectivity map</td><td>NetEng</td><td class="no-strike"><span class="dl" id="dl-p2-net1">Aug 28</span></td></tr>
+          <tr id="tr-p2-net2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-net2',this)"></td><td><strong>Verify network 10 tòa pilot</strong></td><td>NetEng</td><td class="no-strike"><span class="dl" id="dl-p2-net2">Sep 7</span></td></tr>
+          <tr id="tr-p2-ba1" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-ba1',this)"></td><td>User Manual v1 · UAT plan pilot · Training schedule</td><td>BA + PM</td><td class="no-strike"><span class="dl" id="dl-p2-ba1">Sep 5</span></td></tr>
+          <tr id="tr-p2-ba2" data-phase="phase2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p2-ba2',this)"></td><td>Dry run data migration lần 1 (10 tòa)</td><td>DBA + PM</td><td class="no-strike"><span class="dl" id="dl-p2-ba2">Sep 5</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHASE 3 ══════════════ -->
+<div id="tab-phase3" class="page">
+  <div class="card"><div class="ch amber">Phase 3 — Validation &amp; Hardening · Sep 1–14 · <span style="color:var(--red)">Pilot Go/No-Go: Sep 14, 14:00</span></div>
+  <div class="cb">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPhase('phase3','all',this)">Tất cả</button>
+      <button class="filter-btn f-done" onclick="filterPhase('phase3','done',this)">✅ Xong</button>
+      <button class="filter-btn f-late" onclick="filterPhase('phase3','late',this)">🔴 Trễ</button>
+      <button class="filter-btn" onclick="filterPhase('phase3','pend',this)">⏳ Chưa xong</button>
+    </div>
+  </div></div>
+
+  <div class="grid2">
+    <div>
+      <div class="track-h r-qa">🟡 QA — Performance Testing (bắt đầu Sep 1)</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase3">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p3-qa1" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa1',this)"></td><td>Xây dựng baseline performance</td><td class="no-strike"><span class="dl" id="dl-p3-qa1">Sep 3</span></td></tr>
+          <tr id="tr-p3-qa2" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa2',this)"></td><td><strong>Load Test pass NFR</strong></td><td class="no-strike"><span class="dl" id="dl-p3-qa2">Sep 7</span></td></tr>
+          <tr id="tr-p3-qa3" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa3',this)"></td><td>Stress Test · API response · DB performance</td><td class="no-strike"><span class="dl" id="dl-p3-qa3">Sep 10</span></td></tr>
+          <tr id="tr-p3-qa4" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa4',this)"></td><td>Re-test sau tuning</td><td class="no-strike"><span class="dl" id="dl-p3-qa4">Sep 12</span></td></tr>
+          <tr id="tr-p3-qa5" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa5',this)"></td><td>Training hands-on 10 tòa pilot</td><td class="no-strike"><span class="dl" id="dl-p3-qa5">Sep 12</span></td></tr>
+          <tr id="tr-p3-qa6" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-qa6',this)"></td><td><strong>UAT KH sign-off (10 tòa pilot)</strong></td><td class="no-strike"><span class="dl" id="dl-p3-qa6">Sep 14</span></td></tr>
+        </table>
+      </div>
+
+      <div class="track-h r-devops" style="margin-top:14px">🟠 DevOps — Monitoring Setup</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase3">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p3-dv1" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-dv1',this)"></td><td>APM · Centralized log · Error/Audit log</td><td class="no-strike"><span class="dl" id="dl-p3-dv1">Sep 7</span></td></tr>
+          <tr id="tr-p3-dv2" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-dv2',this)"></td><td>Production dashboard · Alerts (app, integration)</td><td class="no-strike"><span class="dl" id="dl-p3-dv2">Sep 10</span></td></tr>
+          <tr id="tr-p3-dv3" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-dv3',this)"></td><td><strong>Alert routing: ai nhận alert nào</strong></td><td class="no-strike"><span class="dl" id="dl-p3-dv3">Sep 12</span></td></tr>
+          <tr id="tr-p3-dv4" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-dv4',this)"></td><td>Production Health Check tổng thể</td><td class="no-strike"><span class="dl" id="dl-p3-dv4">Sep 14</span></td></tr>
+        </table>
+        <div class="contingency">Sep 12 chưa có alert routing → Pilot Gate chưa sẵn sàng, PM phải biết.</div>
+      </div>
+    </div>
+    <div>
+      <div class="track-h r-seceng">🔴 SecEng — Retest &amp; Clearance</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase3">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p3-sec1" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-sec1',this)"></td><td>Retest tất cả Critical/High từ pentest</td><td class="no-strike"><span class="dl" id="dl-p3-sec1">Sep 10</span></td></tr>
+          <tr id="tr-p3-sec2" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-sec2',this)"></td><td><strong>Security clearance sign-off</strong></td><td class="no-strike"><span class="dl" id="dl-p3-sec2">Sep 12</span></td></tr>
+        </table>
+        <div class="contingency">Critical tồn tại sau Sep 10 → block Pilot Gate. Không ngoại lệ.</div>
+      </div>
+
+      <div class="track-h r-sa" style="margin-top:14px">🔵 SA + Infra — HA &amp; DR</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase3">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p3-ha1" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-ha1',this)"></td><td>HA review · SPOF infra · RPO · RTO</td><td class="no-strike"><span class="dl" id="dl-p3-ha1">Sep 10</span></td></tr>
+          <tr id="tr-p3-ha2" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-ha2',this)"></td><td><strong>Restore Test thành công</strong></td><td class="no-strike"><span class="dl" id="dl-p3-ha2">Sep 12</span></td></tr>
+          <tr id="tr-p3-ha3" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-ha3',this)"></td><td>DR procedure + Failover runbook</td><td class="no-strike"><span class="dl" id="dl-p3-ha3">Sep 12</span></td></tr>
+          <tr id="tr-p3-ha4" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-ha4',this)"></td><td><strong>DR Drill thành công</strong></td><td class="no-strike"><span class="dl" id="dl-p3-ha4">Sep 14</span></td></tr>
+        </table>
+        <div class="contingency">Restore Test fail Sep 12 → block Pilot Gate. Fix backup ngay.</div>
+      </div>
+
+      <div class="track-h r-be" style="margin-top:14px">🟢 BE — Integration Hardening</div>
+      <div class="track-body">
+        <table class="task-table" data-phase="phase3">
+          <tr><th style="width:36px"></th><th>Task</th><th>Deadline</th></tr>
+          <tr id="tr-p3-be1" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-be1',this)"></td><td>Timeout · Retry · Error handling · Log chuẩn</td><td class="no-strike"><span class="dl" id="dl-p3-be1">Sep 7</span></td></tr>
+          <tr id="tr-p3-be2" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-be2',this)"></td><td>API spec · Idempotency · Reconciliation</td><td class="no-strike"><span class="dl" id="dl-p3-be2">Sep 12</span></td></tr>
+          <tr id="tr-p3-be3" data-phase="phase3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p3-be3',this)"></td><td>Performance tuning sau Load Test</td><td class="no-strike"><span class="dl" id="dl-p3-be3">Sep 12</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pilot Gate Checklist -->
+  <div class="card">
+    <div class="ch red">🚦 Pilot Go/No-Go Gate — Sep 14, 14:00 (phải pass TẤT CẢ)</div>
+    <div class="cb" style="padding:0">
+      <table class="task-table">
+        <tr><th style="width:36px"></th><th>Điều kiện</th><th>Owner</th><th>Fail →</th></tr>
+        <tr id="tr-gate-1"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-1',this)"></td><td>Load test pass NFR (response ≤ SLA, error &lt; 1%)</td><td>QA</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-2"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-2',this)"></td><td><strong style="color:var(--red)">Không còn Critical/High vuln — SecEng sign-off</strong></td><td>SecEng</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-3"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-3',this)"></td><td>Restore Test thành công (&lt; RTO)</td><td>Infra + DBA</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-4',this)"></td><td>DR Drill thành công</td><td>Infra</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-5"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-5',this)"></td><td>Monitoring + Alert routing live</td><td>DevOps</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-6"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-6',this)"></td><td>CI/CD rollback tested &lt; 15 phút</td><td>DevOps</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-7"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-7',this)"></td><td>10 tòa pilot training xong</td><td>BA</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-8"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-8',this)"></td><td>10 tòa pilot network verified</td><td>NetEng</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-9"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-9',this)"></td><td>UAT KH sign-off</td><td>BA + PM</td><td class="no-strike" style="color:var(--red);font-size:11px">Block nếu Hard reject</td></tr>
+        <tr id="tr-gate-10"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-10',this)"></td><td>War room roster confirmed (tên + SĐT)</td><td>PM</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+        <tr id="tr-gate-11"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('gate-11',this)"></td><td>Staging parity với PROD (env matrix 100%)</td><td>DevOps</td><td class="no-strike" style="color:var(--red);font-size:11px">Block pilot</td></tr>
+      </table>
+      <div class="contingency">Không pass → PM quyết định defer 1 tuần (Sep 22) hoặc fix nhanh trong ngày.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PHASE 4 ══════════════ -->
+<div id="tab-phase4" class="page">
+  <div class="card"><div class="ch red">Phase 4 — Pilot Launch &amp; Wave Rollout · Sep 15+ · <strong>Không pass Pilot Gate = không launch</strong></div>
+  <div class="cb">
+    <div class="filter-bar">
+      <button class="filter-btn active" onclick="filterPhase('phase4','all',this)">Tất cả</button>
+      <button class="filter-btn f-done" onclick="filterPhase('phase4','done',this)">✅ Xong</button>
+      <button class="filter-btn f-late" onclick="filterPhase('phase4','late',this)">🔴 Trễ</button>
+      <button class="filter-btn" onclick="filterPhase('phase4','pend',this)">⏳ Chưa xong</button>
+    </div>
+  </div></div>
+
+  <div class="track-h r-pm">⏱️ Cutover Timeline — D-7 đến D+14</div>
+  <div class="track-body">
+    <table class="task-table" data-phase="phase4">
+      <tr><th style="width:36px"></th><th>Mốc</th><th>Action</th><th>Owner</th><th>Ngày</th></tr>
+      <tr id="tr-p4-f1" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-f1',this)"></td><td><strong>D-7</strong></td><td>Feature Freeze · Known Issues List finalized</td><td>DevOps + TL + PM</td><td class="no-strike"><span class="dl" id="dl-p4-f1">Sep 8</span></td></tr>
+      <tr id="tr-p4-f2" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-f2',this)"></td><td>D-5</td><td>Final deploy PROD dry run · Verify PROD environment</td><td>DevOps + Infra</td><td class="no-strike"><span class="dl" id="dl-p4-f2">Sep 10</span></td></tr>
+      <tr id="tr-p4-f3" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-f3',this)"></td><td>D-1 20:00</td><td>War Room online · Data Migration 10 tòa · Deploy PROD</td><td>All</td><td class="no-strike"><span class="dl" id="dl-p4-f3">Sep 13</span></td></tr>
+      <tr id="tr-p4-f4" data-phase="phase4" style="background:#fff0f0"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-f4',this)"></td><td><strong style="color:var(--red)">D-Day 07:00</strong></td><td><strong>Go-Live 10 tòa Pilot · BA hotline active · Monitor</strong></td><td>DevOps + BA + PM</td><td class="no-strike"><span class="dl" id="dl-p4-f4">Sep 15</span></td></tr>
+      <tr id="tr-p4-f5" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-f5',this)"></td><td>D+14</td><td>Pilot review · Lessons learned · Wave 1 decision</td><td>SA + PM</td><td class="no-strike"><span class="dl" id="dl-p4-f5">Sep 28</span></td></tr>
+    </table>
+    <div class="contingency">Rollback trigger: P0 incident trong 2h đầu hoặc &gt;30% user không vào được → PM quyết định rollback ngay.</div>
+  </div>
+
+  <div class="track-h r-ba" style="margin-top:14px">🟡 BA + PM — Training Waves &amp; Deliverables</div>
+  <div class="track-body">
+    <table class="task-table" data-phase="phase4">
+      <tr><th style="width:36px"></th><th>Task</th><th>Owner</th><th>Deadline</th></tr>
+      <tr id="tr-p4-ba1" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-ba1',this)"></td><td>Training Wave 1 (50 tòa)</td><td>BA</td><td class="no-strike"><span class="dl" id="dl-p4-ba1">Oct 10</span></td></tr>
+      <tr id="tr-p4-ba2" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-ba2',this)"></td><td>Pilot Launch Report (D+14)</td><td>PM</td><td class="no-strike"><span class="dl" id="dl-p4-ba2">Sep 28</span></td></tr>
+      <tr id="tr-p4-ba3" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-ba3',this)"></td><td>UAT Sign-off Letter</td><td>BA + KH</td><td class="no-strike"><span class="dl" id="dl-p4-ba3">Sep 28</span></td></tr>
+      <tr id="tr-p4-ba4" data-phase="phase4"><td class="cb-wrap no-strike"><input type="checkbox" onchange="toggle('p4-ba4',this)"></td><td>Wave 1 Migration PROD (50 tòa)</td><td>DBA + PM</td><td class="no-strike"><span class="dl" id="dl-p4-ba4">Oct 14</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ══════════════ GANTT ══════════════ -->
+<div id="tab-gantt" class="page">
+  <div class="card">
+    <div class="ch blue">📅 Timeline — Aug 14 đến Sep 28 (45 ngày)</div>
+    <div class="cb">
+      <div class="gantt">
+        <div class="gantt-wrap">
+          <div class="gantt-hdr">
+            <div style="width:100px"></div>
+            <div class="gantt-weeks">
+              <div class="gantt-wk">W1<br>Aug 14</div>
+              <div class="gantt-wk">W2<br>Aug 21</div>
+              <div class="gantt-wk">W3<br>Aug 28</div>
+              <div class="gantt-wk" style="background:#b45309">Sep 1★<br>Stg Hard</div>
+              <div class="gantt-wk">W4<br>Sep 7</div>
+              <div class="gantt-wk milestone">Sep 14<br>Go/No-Go</div>
+              <div class="gantt-wk milestone">Sep 15<br>🚀 PILOT</div>
+            </div>
+          </div>
+
+          <!-- SA: Phase 1 (0-31%) + Phase 2 (15.6-53%) + Phase 3 (40-69%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">SA</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 Arch</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Integ</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.7">Ph3 HA</div>
+            </div>
+          </div>
+
+          <!-- TL: Phase 1 only (0-31%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">TL</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 Code Inv</div>
+            </div>
+          </div>
+
+          <!-- DevOps: Full (0-100%) with milestone -->
+          <div class="gantt-row">
+            <div class="gantt-role">DevOps</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 CI/CD</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Staging</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.75">Ph3 Monitor</div>
+              <div class="gantt-bar gb-ph4" style="left:68.9%;width:31.1%;opacity:.9">Ph4 War Room</div>
+            </div>
+          </div>
+
+          <!-- Infra: 0-84% -->
+          <div class="gantt-row">
+            <div class="gantt-role">Infra</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 Env</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Staging★</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:44.4%;opacity:.75">Ph3 DR</div>
+            </div>
+          </div>
+
+          <!-- DBA: 0-84% with KT highlight -->
+          <div class="gantt-row">
+            <div class="gantt-role" style="color:var(--red);font-weight:900">DBA🔴</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-crit" style="left:0%;width:15.6%">KT★</div>
+              <div class="gantt-bar gb-ph1" style="left:15.6%;width:15.5%">Ph1 DB</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Data</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.75">Ph3 Mig</div>
+            </div>
+          </div>
+
+          <!-- SecEng: W1 SAST (0-15.6%) + Ph2 (15.6-53%) + Ph3 retest (40-64%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">SecEng</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-crit" style="left:0%;width:15.6%">SAST★</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Audit</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:24.4%;opacity:.75">Ph3 Retest</div>
+            </div>
+          </div>
+
+          <!-- BE: Ph2-Ph3 (15.6-68.9%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">BE</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%">Ph2 Auth/RBAC</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.8">Ph3 Hardening</div>
+            </div>
+          </div>
+
+          <!-- QA: Sep1-Sep28 (40-100%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">QA</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%">Ph3 Load Test</div>
+              <div class="gantt-bar gb-ph4" style="left:68.9%;width:31.1%;opacity:.8">Ph4 UAT</div>
+            </div>
+          </div>
+
+          <!-- PM: Full -->
+          <div class="gantt-row">
+            <div class="gantt-role">PM</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 Plan</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Coord</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.75">Ph3 UAT</div>
+              <div class="gantt-bar gb-ph4" style="left:68.9%;width:31.1%;opacity:.9">Ph4 War</div>
+            </div>
+          </div>
+
+          <!-- BA: Ph1 start + Ph2-4 -->
+          <div class="gantt-row">
+            <div class="gantt-role">BA</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Ph1 Pilot</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Ph2 Train</div>
+              <div class="gantt-bar gb-ph3" style="left:40%;width:28.9%;opacity:.75">Ph3 UAT</div>
+              <div class="gantt-bar gb-ph4" style="left:68.9%;width:31.1%;opacity:.9">Ph4 Hotline</div>
+            </div>
+          </div>
+
+          <!-- NetEng: W1-W4 (0-53%) -->
+          <div class="gantt-row">
+            <div class="gantt-role">NetEng</div>
+            <div class="gantt-track">
+              <div class="gantt-bar gb-ph1" style="left:0%;width:31%">Verify Pilot</div>
+              <div class="gantt-bar gb-ph2" style="left:15.6%;width:37.7%;opacity:.8">Verify Batch</div>
+            </div>
+          </div>
+
+          <div class="gantt-sep">
+            <div class="gantt-legend"><div class="gl-dot" style="background:var(--blue-m)"></div>Phase 1</div>
+            <div class="gantt-legend"><div class="gl-dot" style="background:var(--purple)"></div>Phase 2</div>
+            <div class="gantt-legend"><div class="gl-dot" style="background:var(--amber)"></div>Phase 3</div>
+            <div class="gantt-legend"><div class="gl-dot" style="background:var(--red)"></div>Phase 4/Pilot</div>
+            <div class="gantt-legend"><div class="gl-dot" style="background:#b91c1c"></div>★ Hard Deadline</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ RACI ══════════════ -->
+<div id="tab-raci" class="page">
+  <div class="card">
+    <div class="ch blue">👥 RACI Matrix — Deliverables chính · R=Responsible A=Accountable C=Consulted I=Informed</div>
+    <div class="cb" style="padding:0">
+      <div class="raci-wrap">
+        <table class="raci">
+          <tr>
+            <th class="del" style="min-width:200px">Deliverable</th>
+            <th>SA</th><th>TL</th><th>DevOps</th><th>Infra</th><th>DBA</th><th>SecEng</th><th>BE</th><th>QA</th><th>PM</th><th>BA</th><th>NetEng</th>
+          </tr>
+          <tr><td class="del">DB Runbook v1 (Liêm KT)</td><td><i>I</i></td><td></td><td></td><td></td><td><r>R</r>+<a>A</a></td><td></td><td></td><td></td><td><a>A</a></td><td></td><td></td></tr>
+          <tr><td class="del">Architecture AS-IS + Risk Register</td><td><r>R</r>+<a>A</a></td><td><c>C</c></td><td><i>I</i></td><td><c>C</c></td><td><c>C</c></td><td><c>C</c></td><td><i>I</i></td><td></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">NFR / SLA / Sizing PROD</td><td><r>R</r>+<a>A</a></td><td></td><td><c>C</c></td><td><c>C</c></td><td><c>C</c></td><td></td><td></td><td><c>C</c></td><td><a>A</a></td><td></td><td></td></tr>
+          <tr><td class="del">Code Inventory + Owner Matrix</td><td><c>C</c></td><td><r>R</r>+<a>A</a></td><td></td><td></td><td></td><td><c>C</c></td><td></td><td></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">CI/CD Pipeline (Build + Deploy + Rollback)</td><td><c>C</c></td><td><c>C</c></td><td><r>R</r>+<a>A</a></td><td><c>C</c></td><td></td><td></td><td></td><td><i>I</i></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">Staging Environment (Sep 1 hard)</td><td><c>C</c></td><td></td><td><r>R</r></td><td><r>R</r>+<a>A</a></td><td><c>C</c></td><td></td><td></td><td><i>I</i></td><td><a>A</a></td><td></td><td></td></tr>
+          <tr><td class="del">Security Clearance (SAST+SCA+Pentest)</td><td><c>C</c></td><td><c>C</c></td><td><c>C</c></td><td></td><td></td><td><r>R</r>+<a>A</a></td><td><r>R</r></td><td></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">API / Integration Inventory</td><td><r>R</r>+<a>A</a></td><td></td><td></td><td></td><td></td><td></td><td><r>R</r></td><td></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">Load Test + Stress Test Report</td><td><c>C</c></td><td></td><td><c>C</c></td><td><c>C</c></td><td><c>C</c></td><td></td><td></td><td><r>R</r>+<a>A</a></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">Monitoring + Alert Setup</td><td><c>C</c></td><td></td><td><r>R</r>+<a>A</a></td><td><r>R</r></td><td><r>R</r></td><td><c>C</c></td><td></td><td><i>I</i></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">DR Architecture + Runbook + Drill</td><td><r>R</r>+<a>A</a></td><td></td><td><c>C</c></td><td><r>R</r></td><td><r>R</r></td><td></td><td></td><td></td><td><i>I</i></td><td></td><td></td></tr>
+          <tr><td class="del">UAT Sign-off (10 tòa pilot)</td><td><c>C</c></td><td></td><td></td><td></td><td></td><td></td><td></td><td><r>R</r></td><td><a>A</a></td><td><r>R</r>+<a>A</a></td><td></td></tr>
+          <tr><td class="del">Network 393 tòa Verified</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td><a>A</a></td><td><c>C</c></td><td><r>R</r>+<a>A</a></td></tr>
+          <tr><td class="del">Data Migration (10 tòa pilot)</td><td><c>C</c></td><td></td><td><c>C</c></td><td></td><td><r>R</r>+<a>A</a></td><td></td><td></td><td></td><td><a>A</a></td><td></td><td></td></tr>
+          <tr><td class="del">Pilot Go-Live (D-Day Sep 15)</td><td><c>C</c></td><td><c>C</c></td><td><r>R</r></td><td><c>C</c></td><td><c>C</c></td><td><i>I</i></td><td><c>C</c></td><td><i>I</i></td><td><a>A</a></td><td><r>R</r></td><td></td></tr>
+          <tr><td class="del">Wave Plan (Oct–Dec rollout)</td><td><c>C</c></td><td></td><td><c>C</c></td><td><c>C</c></td><td><c>C</c></td><td></td><td></td><td></td><td><r>R</r>+<a>A</a></td><td><r>R</r></td><td><r>R</r></td></tr>
+        </table>
+      </div>
+      <div style="padding:12px 16px;font-size:11px;color:var(--gray)">
+        <span class="r" style="font-size:10px">R</span> Responsible — người thực hiện &nbsp;|&nbsp;
+        <span class="a" style="font-size:10px">A</span> Accountable — người chịu trách nhiệm &nbsp;|&nbsp;
+        <span class="c" style="font-size:10px">C</span> Consulted — cần tham khảo &nbsp;|&nbsp;
+        <span class="i" style="font-size:10px">I</span> Informed — cần thông báo kết quả
+      </div>
+    </div>
+  </div>
+
+  <!-- Resource matrix -->
+  <div class="card">
+    <div class="ch amber">👤 Resource Matrix — <span style="color:var(--red)">Điền tên người thực tế (ô đỏ = chưa assign)</span></div>
+    <div class="cb" style="padding:0">
+      <table class="std">
+        <tr><th>Role</th><th>Headcount</th><th style="color:var(--red)">Tên người (điền vào)</th><th>Commit</th><th>Từ khi</th><th>Rủi ro</th></tr>
+        <tr><td>SA</td><td>1 senior</td><td class="resource-empty">[Chưa assign]</td><td>80%</td><td>Aug 14</td><td>—</td></tr>
+        <tr><td>TL</td><td>1</td><td class="resource-empty">[Chưa assign]</td><td>100%</td><td>Aug 14</td><td>—</td></tr>
+        <tr><td>DevOps</td><td>1–2</td><td class="resource-empty">[Chưa assign]</td><td>100%</td><td>Aug 14</td><td>CI/CD = workload cao</td></tr>
+        <tr><td>Infra</td><td>1</td><td class="resource-empty">[Chưa assign]</td><td>100%</td><td>Aug 14</td><td>Staging hard Sep 1</td></tr>
+        <tr><td style="color:var(--red);font-weight:800">DBA</td><td style="color:var(--red);font-weight:800">1 + 1 backup</td><td class="resource-empty"><strong>Liêm + [Backup chưa assign]</strong></td><td>100%</td><td style="color:var(--red);font-weight:800">Aug 14 NGAY</td><td style="color:var(--red);font-weight:700">🔴 SPOF</td></tr>
+        <tr><td>SecEng</td><td>1</td><td class="resource-empty">[Chưa assign]</td><td>80%</td><td>Aug 14</td><td>Pentest cần W1</td></tr>
+        <tr><td>BE</td><td>2</td><td class="resource-empty">[Chưa assign]</td><td>100%</td><td>Aug 21</td><td>—</td></tr>
+        <tr><td>QA</td><td>1–2</td><td class="resource-empty">[Chưa assign]</td><td>100%</td><td>Sep 1</td><td>Cần Staging trước</td></tr>
+        <tr><td>PM</td><td>1</td><td class="resource-empty">[Chưa assign]</td><td>80%</td><td>Aug 14</td><td>—</td></tr>
+        <tr><td>BA</td><td>1–2</td><td class="resource-empty">[Chưa assign]</td><td>80%</td><td>Aug 21</td><td>—</td></tr>
+        <tr><td>NetEng</td><td>1–2</td><td class="resource-empty">[Chưa assign]</td><td>60%</td><td>Aug 14</td><td>393 tòa verify</td></tr>
+      </table>
+      <div class="note" style="margin:12px;">⚠️ Điền tên người vào cột "Tên người" trước khi plan bắt đầu. Role trống = plan không thể thực thi.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ COMMUNICATION ══════════════ -->
+<div id="tab-comms" class="page">
+  <div class="card">
+    <div class="ch blue">📢 Communication Plan — 393 Tòa &amp; Stakeholders</div>
+    <div class="cb" style="padding:0">
+      <table class="std">
+        <tr><th>Phase</th><th>Đối tượng</th><th>Nội dung</th><th>Kênh</th><th>Tần suất</th><th>Owner</th><th>Timing</th></tr>
+        <tr>
+          <td><span class="comm-phase cp1">Phase 1</span></td>
+          <td>Ban lãnh đạo / Management</td>
+          <td>Kickoff: scope Sep 15, wave plan, risk SPOF Liêm, resource cần xác nhận</td>
+          <td>Họp trực tiếp</td><td>1 lần</td><td>PM + SA</td><td>Aug 14–16</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp1">Phase 1</span></td>
+          <td>Team nội bộ (tất cả roles)</td>
+          <td>Plan walkthrough: timeline, gates, ai làm gì, escalation path</td>
+          <td>Họp team + HTML này</td><td>1 lần + weekly update</td><td>PM</td><td>Aug 14–18</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp1">Phase 1</span></td>
+          <td>10 tòa pilot (đầu mối)</td>
+          <td>Thông báo được chọn làm pilot, lịch training, kỳ vọng tham gia</td>
+          <td>Email chính thức + điện thoại</td><td>1 lần</td><td>PM + BA</td><td>Aug 18–21</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp2">Phase 2</span></td>
+          <td>10 tòa pilot</td>
+          <td>Xác nhận lịch training cụ thể (ngày, giờ, địa điểm/online)</td>
+          <td>Email + điện thoại</td><td>1 lần</td><td>BA</td><td>Sep 1–5</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp2">Phase 2</span></td>
+          <td>Management / KH sponsor</td>
+          <td>Progress update: Staging status, security scan kết quả sơ bộ</td>
+          <td>Email báo cáo</td><td>Hàng tuần</td><td>PM</td><td>W2–W4</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp3">Phase 3</span></td>
+          <td>10 tòa pilot</td>
+          <td>Reminder training + tài khoản test + tài liệu hướng dẫn</td>
+          <td>Email + hotline</td><td>1 lần</td><td>BA</td><td>Sep 5–8</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp3">Phase 3</span></td>
+          <td>Management / KH</td>
+          <td>Go/No-Go readiness report: tất cả 11 tiêu chí, pass/fail status</td>
+          <td>Báo cáo viết + họp</td><td>1 lần</td><td>PM + SA</td><td>Sep 13</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp4">Phase 4</span></td>
+          <td>10 tòa pilot</td>
+          <td>Hệ thống chính thức đi vào hoạt động, số hotline hỗ trợ, kênh báo lỗi</td>
+          <td>Email chính thức + SMS</td><td>D-1 + D-Day</td><td>PM + BA</td><td>Sep 14–15</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp4">Phase 4</span></td>
+          <td>10 tòa pilot</td>
+          <td>Daily check-in: có vấn đề gì không, phản hồi sử dụng</td>
+          <td>Điện thoại trực tiếp</td><td>Hàng ngày D+1→D+14</td><td>BA</td><td>Sep 16–28</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp4">Phase 4</span></td>
+          <td>Management / KH sponsor</td>
+          <td>Pilot report: kết quả D+14, bài học, kế hoạch Wave 1</td>
+          <td>Báo cáo + họp</td><td>1 lần</td><td>PM + SA</td><td>Sep 28</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp4">Phase 4</span></td>
+          <td>50 tòa Wave 1</td>
+          <td>Thông báo lịch onboard (10 tòa/ngày), tài khoản, hotline, tài liệu</td>
+          <td>Email chính thức</td><td>1 tuần trước Wave 1</td><td>BA + PM</td><td>Oct 7–14</td>
+        </tr>
+        <tr>
+          <td><span class="comm-phase cp4">Phase 4</span></td>
+          <td>343 tòa còn lại (Wave 2+3)</td>
+          <td>Thông báo lộ trình, dự kiến ngày onboard theo wave</td>
+          <td>Email chính thức</td><td>1 lần</td><td>PM</td><td>Oct 1</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- Escalation -->
+  <div class="card">
+    <div class="ch gray">📣 Escalation &amp; Decision Authority</div>
+    <div class="cb">
+      <div class="grid3">
+        <div style="background:var(--blue-l);border:1px solid #93c5fd;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:13px;font-weight:800;color:var(--blue);margin-bottom:6px">Level 1 — Technical</div>
+          <div style="font-size:12px;color:#374151">SA + TL giải quyết<br><strong>Trong ngày</strong></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:6px">Scope: technical decisions, code issues, config</div>
+        </div>
+        <div style="background:var(--amber-l);border:1px solid #fcd34d;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:13px;font-weight:800;color:var(--amber);margin-bottom:6px">Level 2 — Resource/Timeline</div>
+          <div style="font-size:12px;color:#374151">PM + Quản lý trực tiếp<br><strong>Trong 24h</strong></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:6px">Scope: resource thiếu, deadline slip, scope change</div>
+        </div>
+        <div style="background:var(--red-l);border:1px solid #fca5a5;border-radius:8px;padding:14px;text-align:center">
+          <div style="font-size:13px;font-weight:800;color:var(--red);margin-bottom:6px">Level 3 — Go/No-Go</div>
+          <div style="font-size:12px;color:#374151">Management + KH<br><strong>Trong 48h</strong></div>
+          <div style="font-size:11px;color:var(--gray);margin-top:6px">Trigger: Staging Sep 5 chưa live · Critical vuln · Liêm không available</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ OVERVIEW ══════════════ -->
+<div id="tab-overview" class="page">
+  <div class="scope-box">
+    <h2>⚠️ SCOPE DEFINITION — Sep 15 = Pilot 10 tòa ONLY</h2>
+    <div class="scope-grid">
+      <div class="scope-yes"><h3>✅ Sep 15 BAO GỒM</h3><ul><li>Staging environment live, verified</li><li>Pilot 10 tòa onboard và dùng được</li><li>War room active, hotline trực</li></ul></div>
+      <div class="scope-no"><h3>❌ Sep 15 KHÔNG BAO GỒM</h3><ul><li>393 tòa go-live đồng loạt</li><li>Full production rollout</li><li>Training toàn bộ 800+ user xong</li></ul></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch red">🔒 Constraints — Không thương lượng</div>
+    <div class="cb" style="padding:0">
+      <table class="std">
+        <tr><th>#</th><th>Constraint</th><th>Hệ quả</th></tr>
+        <tr><td>C1</td><td>32 ngày đến Sep 15</td><td>Task start sau Aug 21 = không kịp</td></tr>
+        <tr><td>C2</td><td style="color:var(--red);font-weight:700">Chỉ Liêm biết Oracle DB</td><td>KT bắt đầu hôm nay — không phải W2</td></tr>
+        <tr><td>C3</td><td>Không có CI/CD</td><td>Automate trước Sep 1 hoặc Staging không stable</td></tr>
+        <tr><td>C4</td><td>Không có Staging</td><td>Infra commit staging ready <strong style="color:var(--red)">Sep 1</strong></td></tr>
+        <tr><td>C5</td><td>Pentest chưa làm</td><td>Critical W3 = không đủ thời gian fix = block</td></tr>
+        <tr><td>C6</td><td>393 tòa chưa verify network</td><td>Bắt đầu song song từ W1</td></tr>
+        <tr><td>C7</td><td>Training chưa bắt đầu</td><td>Pilot tòa phải train TRƯỚC Sep 15</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="ch red">⚡ Risk Register</div>
+    <div class="cb" style="padding:0">
+      <table class="std">
+        <tr><th>#</th><th>Rủi ro</th><th>Xác suất</th><th>Tác động</th><th>Contingency</th></tr>
+        <tr><td>R1</td><td><strong>Liêm nghỉ/bệnh</strong></td><td><span style="color:var(--red);font-weight:700">Cao</span></td><td><span style="color:var(--red);font-weight:700">Catastrophic</span></td><td>KT ngay W1. Không có người → thuê DBA ngoài</td></tr>
+        <tr><td>R2</td><td>Infra không deliver Staging Sep 1</td><td>Trung bình</td><td><span style="color:var(--red)">Blocker</span></td><td>Aug 28 chưa xong → escalate, dời Sep 22</td></tr>
+        <tr><td>R3</td><td><strong>Pentest tìm Critical</strong></td><td><span style="color:var(--red);font-weight:700">Cao</span></td><td><span style="color:var(--red)">Blocker</span></td><td>Pentest W1-W2. Fix window: Sep 8-12</td></tr>
+        <tr><td>R4</td><td>Pilot tòa không pass UAT</td><td>Trung bình</td><td>Delay wave</td><td>Pilot = gate cứng. Fail → dời Wave 1</td></tr>
+        <tr><td>R5</td><td>Network 393 tòa chưa ready</td><td><span style="color:var(--red)">Cao</span></td><td>Delay wave</td><td>Verify từ W1 song song</td></tr>
+        <tr><td>R6</td><td>C06/VNPT/SSO có breaking change</td><td>Thấp</td><td><span style="color:var(--red)">Blocker</span></td><td>Inventory xong Phase 2 → contract với external parties</td></tr>
+        <tr><td>R7</td><td>User resistance tại 393 tòa</td><td>Trung bình</td><td>Chậm adoption</td><td>Train-the-Trainer + champion per tòa + helpdesk</td></tr>
+        <tr><td>R8</td><td>Data quality kém trước migration</td><td>Trung bình</td><td>UAT fail / data sai</td><td>Dry run lần 1 Sep 5, lần 2 Sep 12 — phát hiện sớm</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Task definitions: id → {deadline, phase}
+const TASKS = {
+  'ig01-1':{dl:'2026-08-15',ph:'ig'},'ig01-2':{dl:'2026-08-21',ph:'ig'},'ig01-3':{dl:'2026-08-16',ph:'ig'},
+  'ig01-4':{dl:'2026-08-18',ph:'ig'},'ig01-5':{dl:'2026-08-28',ph:'ig'},'ig01-6':{dl:'2026-08-16',ph:'ig'},
+  'ig02-1':{dl:'2026-08-16',ph:'ig'},'ig02-2':{dl:'2026-08-21',ph:'ig'},'ig02-3':{dl:'2026-08-28',ph:'ig'},'ig02-4':{dl:'2026-09-01',ph:'ig'},
+  'ig03-1':{dl:'2026-08-21',ph:'ig'},'ig03-2':{dl:'2026-08-21',ph:'ig'},'ig03-3':{dl:'2026-09-05',ph:'ig'},'ig03-4':{dl:'2026-09-10',ph:'ig'},
+  'ig04-1':{dl:'2026-08-21',ph:'ig'},'ig04-2':{dl:'2026-08-28',ph:'ig'},'ig04-3':{dl:'2026-09-01',ph:'ig'},'ig04-4':{dl:'2026-09-07',ph:'ig'},
+  'ig05-1':{dl:'2026-08-18',ph:'ig'},'ig05-2':{dl:'2026-08-21',ph:'ig'},'ig05-3':{dl:'2026-09-07',ph:'ig'},'ig05-4':{dl:'2026-11-01',ph:'ig'},
+  'ig06-1':{dl:'2026-08-21',ph:'ig'},'ig06-2':{dl:'2026-08-23',ph:'ig'},'ig06-3':{dl:'2026-08-28',ph:'ig'},
+  'p1-kt1':{dl:'2026-08-21',ph:'phase1'},'p1-kt2':{dl:'2026-08-16',ph:'phase1'},'p1-kt3':{dl:'2026-08-28',ph:'phase1'},
+  'p1-db1':{dl:'2026-08-21',ph:'phase1'},'p1-db2':{dl:'2026-08-25',ph:'phase1'},'p1-db3':{dl:'2026-08-28',ph:'phase1'},'p1-db4':{dl:'2026-08-28',ph:'phase1'},
+  'p1-sec1':{dl:'2026-08-21',ph:'phase1'},'p1-sec2':{dl:'2026-08-21',ph:'phase1'},'p1-sec3':{dl:'2026-08-21',ph:'phase1'},'p1-sec4':{dl:'2026-08-28',ph:'phase1'},
+  'p1-sa1':{dl:'2026-08-21',ph:'phase1'},'p1-sa2':{dl:'2026-08-25',ph:'phase1'},'p1-sa3':{dl:'2026-08-21',ph:'phase1'},'p1-sa4':{dl:'2026-08-23',ph:'phase1'},'p1-sa5':{dl:'2026-08-28',ph:'phase1'},
+  'p1-dv1':{dl:'2026-08-21',ph:'phase1'},'p1-dv2':{dl:'2026-08-25',ph:'phase1'},'p1-dv3':{dl:'2026-09-01',ph:'phase1'},'p1-dv4':{dl:'2026-08-28',ph:'phase1'},
+  'p1-pm1':{dl:'2026-08-16',ph:'phase1'},'p1-pm2':{dl:'2026-08-18',ph:'phase1'},'p1-pm3':{dl:'2026-08-28',ph:'phase1'},'p1-pm4':{dl:'2026-08-18',ph:'phase1'},
+  'p1-if1':{dl:'2026-08-21',ph:'phase1'},'p1-if2':{dl:'2026-08-21',ph:'phase1'},'p1-if3':{dl:'2026-08-28',ph:'phase1'},'p1-if4':{dl:'2026-08-23',ph:'phase1'},
+  'p1-tl1':{dl:'2026-08-21',ph:'phase1'},'p1-tl2':{dl:'2026-08-25',ph:'phase1'},'p1-tl3':{dl:'2026-08-28',ph:'phase1'},
+  'p2-dv1':{dl:'2026-08-28',ph:'phase2'},'p2-dv2':{dl:'2026-09-01',ph:'phase2'},'p2-dv3':{dl:'2026-09-01',ph:'phase2'},'p2-dv4':{dl:'2026-09-05',ph:'phase2'},'p2-dv5':{dl:'2026-09-07',ph:'phase2'},
+  'p2-sa1':{dl:'2026-09-01',ph:'phase2'},'p2-sa2':{dl:'2026-09-05',ph:'phase2'},'p2-be1':{dl:'2026-09-03',ph:'phase2'},
+  'p2-sec1':{dl:'2026-08-28',ph:'phase2'},'p2-sec2':{dl:'2026-09-03',ph:'phase2'},'p2-sec3':{dl:'2026-09-05',ph:'phase2'},'p2-sec4':{dl:'2026-09-05',ph:'phase2'},
+  'p2-db1':{dl:'2026-08-28',ph:'phase2'},'p2-db2':{dl:'2026-09-07',ph:'phase2'},
+  'p2-net1':{dl:'2026-08-28',ph:'phase2'},'p2-net2':{dl:'2026-09-07',ph:'phase2'},
+  'p2-ba1':{dl:'2026-09-05',ph:'phase2'},'p2-ba2':{dl:'2026-09-05',ph:'phase2'},
+  'p3-qa1':{dl:'2026-09-03',ph:'phase3'},'p3-qa2':{dl:'2026-09-07',ph:'phase3'},'p3-qa3':{dl:'2026-09-10',ph:'phase3'},'p3-qa4':{dl:'2026-09-12',ph:'phase3'},'p3-qa5':{dl:'2026-09-12',ph:'phase3'},'p3-qa6':{dl:'2026-09-14',ph:'phase3'},
+  'p3-dv1':{dl:'2026-09-07',ph:'phase3'},'p3-dv2':{dl:'2026-09-10',ph:'phase3'},'p3-dv3':{dl:'2026-09-12',ph:'phase3'},'p3-dv4':{dl:'2026-09-14',ph:'phase3'},
+  'p3-sec1':{dl:'2026-09-10',ph:'phase3'},'p3-sec2':{dl:'2026-09-12',ph:'phase3'},
+  'p3-ha1':{dl:'2026-09-10',ph:'phase3'},'p3-ha2':{dl:'2026-09-12',ph:'phase3'},'p3-ha3':{dl:'2026-09-12',ph:'phase3'},'p3-ha4':{dl:'2026-09-14',ph:'phase3'},
+  'p3-be1':{dl:'2026-09-07',ph:'phase3'},'p3-be2':{dl:'2026-09-12',ph:'phase3'},'p3-be3':{dl:'2026-09-12',ph:'phase3'},
+  'gate-1':{dl:'2026-09-14',ph:'phase3'},'gate-2':{dl:'2026-09-14',ph:'phase3'},'gate-3':{dl:'2026-09-14',ph:'phase3'},
+  'gate-4':{dl:'2026-09-14',ph:'phase3'},'gate-5':{dl:'2026-09-14',ph:'phase3'},'gate-6':{dl:'2026-09-14',ph:'phase3'},
+  'gate-7':{dl:'2026-09-14',ph:'phase3'},'gate-8':{dl:'2026-09-14',ph:'phase3'},'gate-9':{dl:'2026-09-14',ph:'phase3'},
+  'gate-10':{dl:'2026-09-14',ph:'phase3'},'gate-11':{dl:'2026-09-14',ph:'phase3'},
+  'p4-f1':{dl:'2026-09-08',ph:'phase4'},'p4-f2':{dl:'2026-09-10',ph:'phase4'},'p4-f3':{dl:'2026-09-13',ph:'phase4'},'p4-f4':{dl:'2026-09-15',ph:'phase4'},'p4-f5':{dl:'2026-09-28',ph:'phase4'},
+  'p4-ba1':{dl:'2026-10-10',ph:'phase4'},'p4-ba2':{dl:'2026-09-28',ph:'phase4'},'p4-ba3':{dl:'2026-09-28',ph:'phase4'},'p4-ba4':{dl:'2026-10-14',ph:'phase4'}
+};
+
+// ── State
+let state = JSON.parse(localStorage.getItem('qla-tasks')||'{}');
+const TODAY = new Date('2026-08-14');
+
+// ── Init
+function init(){
+  // Restore checkboxes
+  Object.keys(state).forEach(id=>{
+    const cb = document.querySelector(`#tr-${id} input[type=checkbox]`);
+    if(cb && state[id]) { cb.checked=true; applyDone(id,true); }
+  });
+  // Deadline badges
+  Object.keys(TASKS).forEach(id => updateDeadlineBadge(id));
+  updateAll();
+  updateCountdown();
+}
+
+function toggle(id, el){
+  state[id] = el.checked;
+  localStorage.setItem('qla-tasks', JSON.stringify(state));
+  applyDone(id, el.checked);
+  updateDeadlineBadge(id);
+  updateAll();
+}
+
+function applyDone(id, done){
+  const row = document.getElementById('tr-'+id);
+  if(!row) return;
+  if(done){ row.classList.add('done-row'); row.classList.remove('overdue-row'); }
+  else { row.classList.remove('done-row'); updateOverdue(id); }
+}
+
+function updateOverdue(id){
+  const row = document.getElementById('tr-'+id);
+  if(!row) return;
+  const t = TASKS[id];
+  if(!t) return;
+  const dl = new Date(t.dl);
+  if(!state[id] && dl < TODAY) row.classList.add('overdue-row');
+  else row.classList.remove('overdue-row');
+}
+
+function updateDeadlineBadge(id){
+  const el = document.getElementById('dl-'+id);
+  if(!el) return;
+  const t = TASKS[id];
+  if(!t) return;
+  const dl = new Date(t.dl);
+  const diff = Math.ceil((dl-TODAY)/(1000*60*60*24));
+  const label = dl.toLocaleDateString('vi-VN',{day:'2-digit',month:'short'});
+  if(state[id]){ el.className='dl done'; el.textContent='✓ '+label; return; }
+  if(diff<0){ el.className='dl late'; el.textContent='⚠️ '+label; }
+  else if(diff<=5){ el.className='dl soon'; el.textContent='⏰ '+label+' ('+(diff===0?'hôm nay':diff+'n')+')';}
+  else { el.className='dl ok'; el.textContent=label; }
+}
+
+function updateAll(){
+  const phases = ['phase1','phase2','phase3','phase4'];
+  const phaseTasks = {phase1:[],phase2:[],phase3:[],phase4:[]};
+  let total=0, done=0, late=0;
+
+  Object.keys(TASKS).forEach(id=>{
+    const t = TASKS[id];
+    const isDone = !!state[id];
+    const isLate = !isDone && new Date(t.dl)<TODAY;
+    total++;
+    if(isDone) done++;
+    if(isLate) late++;
+    if(phaseTasks[t.ph]) phaseTasks[t.ph].push({id,isDone,isLate,deadline:t.dl});
+  });
+
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-pend').textContent=total-done-late;
+  document.getElementById('s-late').textContent=late;
+
+  phases.forEach(ph=>{
+    const tasks = phaseTasks[ph]||[];
+    const d = tasks.filter(t=>t.isDone).length;
+    const pct = tasks.length ? Math.round(d/tasks.length*100) : 0;
+    const bar = document.getElementById(ph.replace('phase','ph')+'-bar');
+    const pctEl = document.getElementById(ph.replace('phase','ph')+'-pct');
+    const cntEl = document.getElementById(ph.replace('phase','ph')+'-cnt');
+    const ppEl = document.getElementById('pp'+ph.replace('phase',''));
+    if(bar) bar.style.width=pct+'%';
+    if(pctEl) pctEl.textContent=pct+'%';
+    if(cntEl) cntEl.textContent=d+'/'+tasks.length+' tasks hoàn thành';
+    if(ppEl) ppEl.textContent=pct+'%';
+  });
+
+  updateTodayList();
+}
+
+function updateTodayList(){
+  const list = document.getElementById('today-list');
+  if(!list) return;
+  const upcoming = Object.keys(TASKS)
+    .filter(id=>!state[id])
+    .map(id=>({id,...TASKS[id],dl:new Date(TASKS[id].dl)}))
+    .filter(t=>t.dl>=TODAY)
+    .sort((a,b)=>a.dl-b.dl)
+    .slice(0,8);
+
+  const overdue = Object.keys(TASKS)
+    .filter(id=>!state[id] && new Date(TASKS[id].dl)<TODAY)
+    .map(id=>({id,...TASKS[id],dl:new Date(TASKS[id].dl)}))
+    .sort((a,b)=>a.dl-b.dl)
+    .slice(0,3);
+
+  const items = [...overdue,...upcoming].slice(0,10);
+  list.innerHTML = items.map(t=>{
+    const row = document.querySelector('#tr-'+t.id+' td:nth-child(2)');
+    const text = row ? row.textContent.trim().substring(0,60)+'...' : t.id;
+    const diff = Math.ceil((t.dl-TODAY)/(1000*60*60*24));
+    const dlStr = t.dl.toLocaleDateString('vi-VN',{day:'2-digit',month:'short'});
+    const dlClass = diff<0?'color:var(--red);font-weight:800':diff<=3?'color:var(--amber);font-weight:700':'color:var(--green)';
+    const ph = t.ph==='ig'?'Issue Gấp':t.ph==='phase1'?'Ph1':t.ph==='phase2'?'Ph2':t.ph==='phase3'?'Ph3':'Ph4';
+    return `<li class="today-item">
+      <span class="today-role" style="background:var(--blue-l);color:var(--blue)">${ph}</span>
+      <span class="today-text">${text}</span>
+      <span class="today-dl" style="${dlClass}">${diff<0?'Trễ '+Math.abs(diff)+'n':diff===0?'Hôm nay':dlStr}</span>
+    </li>`;
+  }).join('');
+}
+
+function updateCountdown(){
+  const pilot = new Date('2026-09-15');
+  const diff = Math.ceil((pilot-TODAY)/(1000*60*60*24));
+  const el = document.getElementById('countdown');
+  if(el) el.innerHTML = diff+'<span>ngày đến Pilot Gate</span>';
+}
+
+// ── Tab switching
+function showTab(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.closest('.tab').classList.add('active');
+}
+
+// ── Filter
+function filterPhase(phase, filter, btn){
+  const btns = btn.closest('.filter-bar').querySelectorAll('.filter-btn');
+  btns.forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+
+  const rows = document.querySelectorAll(`tr[data-phase="${phase}"]`);
+  rows.forEach(row=>{
+    const id = row.id.replace('tr-','');
+    const isDone = !!state[id];
+    const t = TASKS[id];
+    const isLate = t && !isDone && new Date(t.dl)<TODAY;
+    let show = true;
+    if(filter==='done') show=isDone;
+    else if(filter==='late') show=isLate;
+    else if(filter==='pend') show=!isDone;
+    row.style.display = show?'':'none';
+  });
+}
+
+// ── Start
+init();
+</script>
+</body>
+</html>
