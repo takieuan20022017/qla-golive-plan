@@ -959,8 +959,10 @@ const ROLE_CONFIG={
 function var_blue(){return '#1e40af'}
 
 // ── STATE
-let state=JSON.parse(localStorage.getItem('qla-tasks')||'{}');
-const TODAY=new Date('2026-08-14');
+// SA deliverables completed 2026-08-14: arch, NFR, capacity, API inventory, ext-dep, auth/rbac gap, SAST audit
+let _DONE_DEFAULT={'p1-sa1':true,'p1-sa4':true,'p1-sa5':true,'p2-sa1':true,'p2-sa2':true,'p2-be1':true,'ig03-1':true};
+let state=Object.assign({},_DONE_DEFAULT,JSON.parse(localStorage.getItem('qla-tasks')||'{}'));
+const TODAY=new Date('2026-08-15');
 let currentTaskId=null;
 let selectedRole=null;
 
