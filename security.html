@@ -1750,7 +1750,7 @@ const DETAIL_DATA = {
     nguyCo: 'Công chức nhập nội dung độc vào một biên bản/quyết định. Khi thẩm phán hoặc chánh án mở văn bản đó để phê duyệt, script tự động chạy trong browser của họ — có thể kết hợp với H15 (token trong localStorage) để đánh cắp token cấp cao và chiếm tài khoản.',
     fix: 'Thay thế quill bằng @tiptap/react (đã có sẵn trong dependencies của project, chỉ cần refactor component). @tiptap có sanitize nội dung mặc định và đang được maintain tích cực. Cần refactor tất cả màn hình đang dùng quill.',
     uocTinh: '3–5 ngày (refactor toàn bộ màn hình dùng quill)',
-    verify: 'Nhập <script>alert(document.cookie)</script> vào editor → không thấy alert khi lưu và mở lại. Chạy npm audit → không còn CVE-2024-27291.'
+    verify: 'Nhập [script]alert(document.cookie)[/script] vào editor → không thấy alert khi lưu và mở lại. Chạy npm audit → không còn CVE-2024-27291.'
   },
   H20: {
     title: 'pdfjs-dist@3.4.120 — CVE-2024-4367 CVSS 8.8 — RCE khi mở PDF độc',
