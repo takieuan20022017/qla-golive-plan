@@ -1,0 +1,27 @@
+{
+  "scanDate": "2026-08-15 10:18",
+  "branch": "develop",
+  "findings": {
+    "C1": {"status": "open", "note": "DevResourcePermissionEvaluator tại line 113 không có @ConditionalOnProperty guard trong 10 dòng trước"},
+    "C2": {"status": "open", "note": "Vẫn còn @PreAuthorize/@DataPermission bị comment out (// @PreAuthorize) trong DonController"},
+    "C3": {"status": "open", "note": "Không có @PreAuthorize/@DataPermission gần @PutMapping(\'/thu-hoi-don-chuyen\') tại line 178"},
+    "C4": {"status": "open", "note": "InternalRequestAuthenticationFilter KHÔNG có validation — mọi request tới /internal/** đều được trust"},
+    "C5": {"status": "verified", "note": "VITE_CLIENT_SECRET dùng env var reference, không hardcode"},
+    "C6": {"status": "open", "note": "Default vẫn là false — prod override: \'không có\'"},
+    "C7": {"status": "open", "note": "Không có HMAC verification trong TichHopController, VneidTongDatService, VneidTongDatClient"},
+    "C8": {"status": "open", "note": "Có <password> plaintext trong settings.xml"},
+    "C9": {"status": "open", "note": "Vẫn còn http://10.1.84.34:8081 trong:settings.xml qla-service/pom.xml tha-service/pom.xml"},
+    "C10": {"status": "open", "note": "API docs vấn đề: | k8s: /api-docs.html vẫn là public path, springdoc chưa disabled"},
+    "C11": {"status": "verified", "note": "Không có apiKey plaintext trong src/main/resources (empty string hoặc env var)"},
+    "C12": {"status": "verified", "note": "Không có DB password plaintext trong application.yml (dùng env var hoặc rỗng)"},
+    "C13": {"status": "open", "note": "Client secret trong tracked files: | frontend .env.production tracked với secret thật"},
+    "C14": {"status": "verified", "note": "Có 5 @Lock usage trong service/impl — bao phủ 1 MaService"},
+    "C15": {"status": "verified", "note": "Tất cả 5 class có @JsonTypeInfo đều có @JsonSubTypes whitelist"},
+    "C16": {"status": "open", "note": "InternalRequestAuthenticationFilter KHÔNG có getHeader() — C4 và C16 cùng open"}
+  },
+  "summary": {
+    "total": 16,
+    "verified": 5,
+    "open": 11
+  }
+}
