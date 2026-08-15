@@ -176,6 +176,27 @@ h4{color:#4b5563;margin:10px 0 6px;font-size:12px;font-weight:600}
 /* RESPONSIVE */
 @media(max-width:900px){.stat-grid{grid-template-columns:repeat(3,1fr)}.gate-box{flex-direction:column}.chart-bar-val{display:none}}
 @media(max-width:600px){.stat-grid{grid-template-columns:repeat(2,1fr)}.section{padding:14px 16px}.hdr{padding:14px 16px}}
+
+/* DETAIL MODAL */
+.detail-link{cursor:pointer;color:inherit;text-decoration:none;border-bottom:1px dashed #d97706}
+.detail-link:hover{color:#92400e;background:#fffbeb;border-radius:2px}
+#detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:5000;align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto}
+#detail-overlay.open{display:flex}
+#detail-card{background:#fff;border-radius:12px;max-width:640px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,0.35);position:relative;border-top:5px solid #d97706}
+#detail-card-body{padding:20px 24px 24px}
+.dc-close{position:absolute;top:10px;right:14px;font-size:20px;cursor:pointer;color:#6b7280;border:none;background:none;font-weight:700;line-height:1}
+.dc-close:hover{color:#111}
+.dc-id{display:inline-block;background:#d97706;color:#fff;border-radius:4px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:8px}
+.dc-title{font-size:15px;font-weight:700;color:#111827;margin-bottom:16px;line-height:1.4}
+.dc-section{margin-bottom:12px;font-size:13px;line-height:1.65}
+.dc-section-label{font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:3px;font-size:12.5px}
+.dc-section-label.red{color:#dc2626}
+.dc-section-label.amber{color:#92400e}
+.dc-section-label.blue{color:#1e40af}
+.dc-section-label.green{color:#15803d}
+.dc-section-label.purple{color:#7c3aed}
+.dc-section-val{color:#374151;padding-left:22px}
+.dc-time{display:inline-block;background:#fffbeb;border:1px solid #fcd34d;border-radius:4px;padding:2px 8px;font-size:11.5px;font-weight:700;color:#92400e;margin-top:4px}
 </style>
 </head>
 <body>
@@ -962,13 +983,13 @@ private String internalSecret;
   <table>
     <thead><tr><th style="width:55px">#</th><th>Issue</th><th>File / Scope</th><th style="width:180px">Fix</th><th style="width:90px">Status</th></tr></thead>
     <tbody>
-      <tr><td><span class="badge badge-h">H1</span></td><td>Không có rate limiting toàn hệ thống</td><td>nginx, cả 2 service</td><td>Thêm nginx <code>limit_req</code>, Bucket4j cho OAuth2</td><td><div onclick="cycleStatus('H1',this)" id="status-H1" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H2</span></td><td>LocalJwtDecoder bỏ qua JWT signature</td><td><code>LocalJwtDecoderConfiguration.java:36</code></td><td>Guard bằng <code>@Profile("local")</code></td><td><div onclick="cycleStatus('H2',this)" id="status-H2" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H3</span></td><td>HoaGiaiXuLyController — 11 write endpoints thiếu @PreAuthorize</td><td><code>HoaGiaiXuLyController.java</code></td><td>Thêm annotation cho từng endpoint</td><td><div onclick="cycleStatus('H3',this)" id="status-H3" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H4</span></td><td>DonKhoiKienController — 13 endpoints thiếu @PreAuthorize</td><td><code>DonKhoiKienController.java</code></td><td>Thêm annotation</td><td><div onclick="cycleStatus('H4',this)" id="status-H4" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H5</span></td><td>GET /vu-an/{idVuAn}/thu-ly thiếu @PreAuthorize</td><td>VuAnController.java</td><td>Thêm annotation</td><td><div onclick="cycleStatus('H5',this)" id="status-H5" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H6</span></td><td>TongDatController write endpoints thiếu auth</td><td><code>TongDatController.java</code></td><td>Thêm @PreAuthorize</td><td><div onclick="cycleStatus('H6',this)" id="status-H6" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H7</span></td><td>tha-service: toàn bộ write ops không có audit trail</td><td>GiaiQuyetController, PhanCongController, ThuLyController</td><td>Thêm AuditAspect</td><td><div onclick="cycleStatus('H7',this)" id="status-H7" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H1</span></td><td><span class="detail-link" onclick="showDetail('H1')">Không có rate limiting toàn hệ thống</span></td><td>nginx, cả 2 service</td><td>Thêm nginx <code>limit_req</code>, Bucket4j cho OAuth2</td><td><div onclick="cycleStatus('H1',this)" id="status-H1" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H2</span></td><td><span class="detail-link" onclick="showDetail('H2')">LocalJwtDecoder bỏ qua JWT signature</span></td><td><code>LocalJwtDecoderConfiguration.java:36</code></td><td>Guard bằng <code>@Profile("local")</code></td><td><div onclick="cycleStatus('H2',this)" id="status-H2" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H3</span></td><td><span class="detail-link" onclick="showDetail('H3')">HoaGiaiXuLyController — 11 write endpoints thiếu @PreAuthorize</span></td><td><code>HoaGiaiXuLyController.java</code></td><td>Thêm annotation cho từng endpoint</td><td><div onclick="cycleStatus('H3',this)" id="status-H3" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H4</span></td><td><span class="detail-link" onclick="showDetail('H4')">DonKhoiKienController — 13 endpoints thiếu @PreAuthorize</span></td><td><code>DonKhoiKienController.java</code></td><td>Thêm annotation</td><td><div onclick="cycleStatus('H4',this)" id="status-H4" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H5</span></td><td><span class="detail-link" onclick="showDetail('H5')">GET /vu-an/{idVuAn}/thu-ly thiếu @PreAuthorize</span></td><td>VuAnController.java</td><td>Thêm annotation</td><td><div onclick="cycleStatus('H5',this)" id="status-H5" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H6</span></td><td><span class="detail-link" onclick="showDetail('H6')">TongDatController write endpoints thiếu auth</span></td><td><code>TongDatController.java</code></td><td>Thêm @PreAuthorize</td><td><div onclick="cycleStatus('H6',this)" id="status-H6" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H7</span></td><td><span class="detail-link" onclick="showDetail('H7')">tha-service: toàn bộ write ops không có audit trail</span></td><td>GiaiQuyetController, PhanCongController, ThuLyController</td><td>Thêm AuditAspect</td><td><div onclick="cycleStatus('H7',this)" id="status-H7" class="status-open">🔴 Chưa fix</div></td></tr>
     </tbody>
   </table>
 
@@ -976,11 +997,11 @@ private String internalSecret;
   <table>
     <thead><tr><th style="width:55px">#</th><th>Issue</th><th>File / Scope</th><th style="width:180px">Fix</th><th style="width:90px">Status</th></tr></thead>
     <tbody>
-      <tr><td><span class="badge badge-h">H8</span></td><td>Không có <code>securityContext</code> trong k8s Deployments</td><td>k8s yamls (3 services)</td><td>Thêm <code>runAsNonRoot: true</code>, <code>readOnlyRootFilesystem: true</code></td><td><div onclick="cycleStatus('H8',this)" id="status-H8" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H9</span></td><td>Không có CPU limits → DoS leo thang</td><td>k8s yamls tất cả môi trường</td><td>Thêm <code>resources.limits.cpu</code></td><td><div onclick="cycleStatus('H9',this)" id="status-H9" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H10</span></td><td><code>include-stacktrace: on_param</code> trên qla-service PROD</td><td><code>application-prod.yml</code></td><td>Đổi thành <code>never</code></td><td><div onclick="cycleStatus('H10',this)" id="status-H10" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H11</span></td><td><code>include-exception: true</code> trên tha-service PROD</td><td><code>application.yml</code></td><td>Đổi thành <code>false</code></td><td><div onclick="cycleStatus('H11',this)" id="status-H11" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H12</span></td><td>PheDuyetDeXuatController — 14 POST endpoints không có audit log</td><td><code>PheDuyetDeXuatController.java</code></td><td>Mở rộng VanBanThaoTacLog</td><td><div onclick="cycleStatus('H12',this)" id="status-H12" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H8</span></td><td><span class="detail-link" onclick="showDetail('H8')">Không có <code>securityContext</code> trong k8s Deployments</span></td><td>k8s yamls (3 services)</td><td>Thêm <code>runAsNonRoot: true</code>, <code>readOnlyRootFilesystem: true</code></td><td><div onclick="cycleStatus('H8',this)" id="status-H8" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H9</span></td><td><span class="detail-link" onclick="showDetail('H9')">Không có CPU limits → DoS leo thang</span></td><td>k8s yamls tất cả môi trường</td><td>Thêm <code>resources.limits.cpu</code></td><td><div onclick="cycleStatus('H9',this)" id="status-H9" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H10</span></td><td><span class="detail-link" onclick="showDetail('H10')"><code>include-stacktrace: on_param</code> trên qla-service PROD</span></td><td><code>application-prod.yml</code></td><td>Đổi thành <code>never</code></td><td><div onclick="cycleStatus('H10',this)" id="status-H10" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H11</span></td><td><span class="detail-link" onclick="showDetail('H11')"><code>include-exception: true</code> trên tha-service PROD</span></td><td><code>application.yml</code></td><td>Đổi thành <code>false</code></td><td><div onclick="cycleStatus('H11',this)" id="status-H11" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H12</span></td><td><span class="detail-link" onclick="showDetail('H12')">PheDuyetDeXuatController — 14 POST endpoints không có audit log</span></td><td><code>PheDuyetDeXuatController.java</code></td><td>Mở rộng VanBanThaoTacLog</td><td><div onclick="cycleStatus('H12',this)" id="status-H12" class="status-open">🔴 Chưa fix</div></td></tr>
     </tbody>
   </table>
 
@@ -988,12 +1009,12 @@ private String internalSecret;
   <table>
     <thead><tr><th style="width:55px">#</th><th>Issue</th><th>File</th><th style="width:180px">Fix</th><th style="width:90px">Status</th></tr></thead>
     <tbody>
-      <tr><td><span class="badge badge-h">H13</span></td><td>AES-ECB mode encrypt password (5 màn hình) — CVE-2023-46233 CVSS 9.1</td><td><code>utils/aes.ts:7</code></td><td>Migrate AES-GCM với random IV (Xem Fix Guide)</td><td><div onclick="cycleStatus('H13',this)" id="status-H13" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H14</span></td><td>VITE_CLIENT_SECRET bundled vào JS production</td><td><code>main.tsx:48</code></td><td>Không dùng VITE_ prefix cho secret</td><td><div onclick="cycleStatus('H14',this)" id="status-H14" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H15</span></td><td>OIDC tokens lưu localStorage</td><td><code>auth-config.ts:56</code></td><td>Chuyển httpOnly cookie</td><td><div onclick="cycleStatus('H15',this)" id="status-H15" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H16</span></td><td>~20+ endpoints thiếu @Valid</td><td>qla-service + tha-service</td><td>Thêm @Valid trên @RequestBody</td><td><div onclick="cycleStatus('H16',this)" id="status-H16" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H17</span></td><td><code>e.getMessage()</code> lộ ra HTTP response</td><td><code>FileController.java:88</code></td><td>Generic message, log server-side</td><td><div onclick="cycleStatus('H17',this)" id="status-H17" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H18</span></td><td>.gitignore thiếu rules loại trừ .env.*</td><td><code>qla-webapp/.gitignore</code></td><td>Thêm <code>.env.*</code>, <code>.env.*.local</code></td><td><div onclick="cycleStatus('H18',this)" id="status-H18" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H13</span></td><td><span class="detail-link" onclick="showDetail('H13')">AES-ECB mode encrypt password (5 màn hình)</span></td><td><code>utils/aes.ts:7</code></td><td>Migrate AES-GCM với random IV (Xem Fix Guide)</td><td><div onclick="cycleStatus('H13',this)" id="status-H13" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H14</span></td><td><span class="detail-link" onclick="showDetail('H14')">VITE_CLIENT_SECRET bundled vào JS production</span></td><td><code>main.tsx:48</code></td><td>Không dùng VITE_ prefix cho secret</td><td><div onclick="cycleStatus('H14',this)" id="status-H14" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H15</span></td><td><span class="detail-link" onclick="showDetail('H15')">OIDC tokens lưu localStorage</span></td><td><code>auth-config.ts:56</code></td><td>Chuyển httpOnly cookie</td><td><div onclick="cycleStatus('H15',this)" id="status-H15" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H16</span></td><td><span class="detail-link" onclick="showDetail('H16')">~20+ endpoints thiếu @Valid</span></td><td>qla-service + tha-service</td><td>Thêm @Valid trên @RequestBody</td><td><div onclick="cycleStatus('H16',this)" id="status-H16" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H17</span></td><td><span class="detail-link" onclick="showDetail('H17')"><code>e.getMessage()</code> lộ ra HTTP response</span></td><td><code>FileController.java:88</code></td><td>Generic message, log server-side</td><td><div onclick="cycleStatus('H17',this)" id="status-H17" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H18</span></td><td><span class="detail-link" onclick="showDetail('H18')">.gitignore thiếu rules loại trừ .env.*</span></td><td><code>qla-webapp/.gitignore</code></td><td>Thêm <code>.env.*</code>, <code>.env.*.local</code></td><td><div onclick="cycleStatus('H18',this)" id="status-H18" class="status-open">🔴 Chưa fix</div></td></tr>
     </tbody>
   </table>
 
@@ -1001,11 +1022,11 @@ private String internalSecret;
   <table>
     <thead><tr><th style="width:55px">#</th><th>Issue</th><th>Package</th><th style="width:180px">Fix</th><th style="width:90px">Status</th></tr></thead>
     <tbody>
-      <tr><td><span class="badge badge-h">H19</span></td><td>quill CVE-2024-27291 <span class="badge badge-fail">CVSS 9.0</span></td><td>quill@1.3.7</td><td>Migrate @tiptap (đã có deps)</td><td><div onclick="cycleStatus('H19',this)" id="status-H19" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H20</span></td><td>pdfjs-dist CVE-2024-4367 <span class="badge badge-fail">CVSS 8.8</span></td><td>pdfjs-dist@3.4.120</td><td>Upgrade v4.x</td><td><div onclick="cycleStatus('H20',this)" id="status-H20" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H21</span></td><td>crypto-js CVE-2023-46233 <span class="badge badge-fail">CVSS 9.1</span></td><td>crypto-js@4.2.0</td><td>Native Web Crypto API</td><td><div onclick="cycleStatus('H21',this)" id="status-H21" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H22</span></td><td>Oracle IPs hardcoded trong application-staging.yml</td><td>qla-service config</td><td>Dùng env vars</td><td><div onclick="cycleStatus('H22',this)" id="status-H22" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H23</span></td><td>Oracle client version mismatch (ojdbc10 vs ojdbc11)</td><td>qla-service pom.xml</td><td>Đồng bộ ojdbc11</td><td><div onclick="cycleStatus('H23',this)" id="status-H23" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H19</span></td><td><span class="detail-link" onclick="showDetail('H19')">quill CVE-2024-27291 <span class="badge badge-fail">CVSS 9.0</span></span></td><td>quill@1.3.7</td><td>Migrate @tiptap (đã có deps)</td><td><div onclick="cycleStatus('H19',this)" id="status-H19" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H20</span></td><td><span class="detail-link" onclick="showDetail('H20')">pdfjs-dist CVE-2024-4367 <span class="badge badge-fail">CVSS 8.8</span></span></td><td>pdfjs-dist@3.4.120</td><td>Upgrade v4.x</td><td><div onclick="cycleStatus('H20',this)" id="status-H20" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H21</span></td><td><span class="detail-link" onclick="showDetail('H21')">crypto-js CVE-2023-46233 <span class="badge badge-fail">CVSS 9.1</span></span></td><td>crypto-js@4.2.0</td><td>Native Web Crypto API</td><td><div onclick="cycleStatus('H21',this)" id="status-H21" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H22</span></td><td><span class="detail-link" onclick="showDetail('H22')">Oracle IPs hardcoded trong application-staging.yml</span></td><td>qla-service config</td><td>Dùng env vars</td><td><div onclick="cycleStatus('H22',this)" id="status-H22" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H23</span></td><td><span class="detail-link" onclick="showDetail('H23')">Oracle client version mismatch (ojdbc10 vs ojdbc11)</span></td><td>qla-service pom.xml</td><td>Đồng bộ ojdbc11</td><td><div onclick="cycleStatus('H23',this)" id="status-H23" class="status-open">🔴 Chưa fix</div></td></tr>
     </tbody>
   </table>
 
@@ -1013,11 +1034,11 @@ private String internalSecret;
   <table>
     <thead><tr><th style="width:55px">#</th><th>Issue</th><th>Hạng mục</th><th style="width:90px">Status</th></tr></thead>
     <tbody>
-      <tr><td><span class="badge badge-h">H24</span></td><td>4 RestTemplate + OkHttpClient không timeout → thread starvation</td><td>Third-party</td><td><div onclick="cycleStatus('H24',this)" id="status-H24" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H25</span></td><td>Kafka không SSL/TLS, không SASL (<code>172.16.44.4:9092</code> plaintext)</td><td>Third-party</td><td><div onclick="cycleStatus('H25',this)" id="status-H25" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H26</span></td><td>Kafka Consumer drop message silently, không Dead Letter Topic</td><td>Third-party</td><td><div onclick="cycleStatus('H26',this)" id="status-H26" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H27</span></td><td>Log full payload XXTT có email + phoneNumber người tham gia xét xử</td><td>PII / Data Privacy</td><td><div onclick="cycleStatus('H27',this)" id="status-H27" class="status-open">🔴 Chưa fix</div></td></tr>
-      <tr><td><span class="badge badge-h">H28</span></td><td>File upload chỉ check size, không whitelist extension, không validate MIME</td><td>PII</td><td><div onclick="cycleStatus('H28',this)" id="status-H28" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H24</span></td><td><span class="detail-link" onclick="showDetail('H24')">4 RestTemplate + OkHttpClient không timeout → thread starvation</span></td><td>Third-party</td><td><div onclick="cycleStatus('H24',this)" id="status-H24" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H25</span></td><td><span class="detail-link" onclick="showDetail('H25')">Kafka không SSL/TLS, không SASL (<code>172.16.44.4:9092</code> plaintext)</span></td><td>Third-party</td><td><div onclick="cycleStatus('H25',this)" id="status-H25" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H26</span></td><td><span class="detail-link" onclick="showDetail('H26')">Kafka Consumer drop message silently, không Dead Letter Topic</span></td><td>Third-party</td><td><div onclick="cycleStatus('H26',this)" id="status-H26" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H27</span></td><td><span class="detail-link" onclick="showDetail('H27')">Log full payload XXTT có email + phoneNumber người tham gia xét xử</span></td><td>PII / Data Privacy</td><td><div onclick="cycleStatus('H27',this)" id="status-H27" class="status-open">🔴 Chưa fix</div></td></tr>
+      <tr><td><span class="badge badge-h">H28</span></td><td><span class="detail-link" onclick="showDetail('H28')">File upload chỉ check size, không whitelist extension, không validate MIME</span></td><td>PII</td><td><div onclick="cycleStatus('H28',this)" id="status-H28" class="status-open">🔴 Chưa fix</div></td></tr>
       <tr><td><span class="badge badge-h">H29</span></td><td><code>exception-logging: with_stacktrace</code> trên prod qla-service</td><td>Error Exposure</td><td><div onclick="cycleStatus('H29',this)" id="status-H29" class="status-open">🔴 Chưa fix</div></td></tr>
       <tr><td><span class="badge badge-h">H30</span></td><td><code>checksumPolicy: warn</code> — artifact tampered vẫn build thành công</td><td>Supply Chain</td><td><div onclick="cycleStatus('H30',this)" id="status-H30" class="status-open">🔴 Chưa fix</div></td></tr>
       <tr><td><span class="badge badge-h">H31</span></td><td>gtel-cloud SNAPSHOT + Nexus admin/admin = poisonable framework</td><td>Supply Chain</td><td><div onclick="cycleStatus('H31',this)" id="status-H31" class="status-open">🔴 Chưa fix</div></td></tr>
@@ -1576,6 +1597,286 @@ function showToast(msg) {
 restoreAllStatuses();
 updateCountdown();
 setInterval(updateCountdown, 60000);
+
+// ===== DETAIL MODAL =====
+const DETAIL_DATA = {
+  H1: {
+    title: 'Không có Rate Limiting toàn hệ thống',
+    vanDe: 'Hệ thống chưa giới hạn số lần gọi API. Bất kỳ IP nào cũng có thể gọi API hàng nghìn lần/giây mà không bị chặn — cả endpoint đăng nhập lẫn API nghiệp vụ.',
+    nguyCo: 'Attacker có thể brute-force mật khẩu đăng nhập của cán bộ tòa án, spam API tạo đơn khởi kiện giả, hoặc làm chậm/sập server cho toàn bộ 393 tòa án đang sử dụng hệ thống.',
+    fix: 'Thêm limit_req_zone vào nginx.conf cho tất cả /api/* endpoints. Thêm annotation @RateLimited (Bucket4j) cho AuthController.java — đặc biệt endpoint /oauth/token và /login.',
+    uocTinh: '2–4 giờ',
+    verify: 'Gọi API đăng nhập 100 lần liên tục từ cùng 1 IP → phải nhận 429 Too Many Requests sau khoảng 10–20 lần đầu.'
+  },
+  H2: {
+    title: 'LocalJwtDecoder bỏ qua chữ ký JWT — nguy cơ token giả mạo',
+    vanDe: 'File LocalJwtDecoderConfiguration.java (dòng 36) chứa một class giải mã JWT mà không xác minh chữ ký. Class này được tạo để dùng khi chạy local nhưng chưa được giới hạn bằng @Profile("local") — nếu vô tình active trên staging hoặc production, mọi JWT token đều được chấp nhận kể cả token giả mạo.',
+    nguyCo: 'Attacker tạo JWT token tùy ý với bất kỳ userId, role, hoặc quyền nào mà không cần biết secret key → đăng nhập thành bất kỳ cán bộ/thẩm phán nào trong hệ thống tư pháp.',
+    fix: 'Thêm annotation @Profile("local") vào class LocalJwtDecoderConfiguration. Sau đó build với profile production và verify class này không còn xuất hiện trong Spring ApplicationContext.',
+    uocTinh: '5 phút',
+    verify: 'Build với profile prod (mvn -Pprod), khởi động app, gọi endpoint với JWT giả → phải nhận 401 Unauthorized.'
+  },
+  H3: {
+    title: 'HoaGiaiXuLyController — 11 endpoints write không kiểm tra quyền',
+    vanDe: 'Controller xử lý hòa giải (tạo/sửa/xóa biên bản hòa giải) có 11 API write không có annotation @PreAuthorize → bất kỳ user đã đăng nhập đều gọi được, không cần có quyền hòa giải.',
+    nguyCo: 'Thư ký tòa án A có thể tạo, sửa, hoặc xóa biên bản hòa giải của tòa án B. Dữ liệu hòa giải là tài liệu pháp lý quan trọng, sai lệch có thể gây oan sai hoặc mất hiệu lực pháp lý.',
+    fix: 'Thêm @PreAuthorize("hasPermission(\'qla:hoa-giai\', \'sua\')") trước mỗi method POST/PUT/DELETE trong HoaGiaiXuLyController.java. Tham khảo các controller khác đã có @PreAuthorize đúng chuẩn.',
+    uocTinh: '2 giờ',
+    verify: 'Đăng nhập với user không có quyền hòa giải, gọi API POST tạo biên bản → phải nhận 403 Forbidden.'
+  },
+  H4: {
+    title: 'DonKhoiKienController — 13 endpoints write không kiểm tra quyền',
+    vanDe: 'Controller quản lý đơn khởi kiện có 13 API write (tạo, sửa, xóa, rút đơn, chuyển đơn...) không có auth check. Đây là nghiệp vụ cốt lõi của hệ thống quản lý án.',
+    nguyCo: 'Bất kỳ user đã đăng nhập đều có thể tạo đơn khởi kiện giả, sửa nội dung đơn của người khác, hoặc xóa đơn hợp lệ — ảnh hưởng trực tiếp đến quyền lợi của đương sự và tính toàn vẹn của hồ sơ vụ án.',
+    fix: 'Thêm @PreAuthorize cho 13 endpoints trong DonKhoiKienController.java. Dùng quyền tương ứng ví dụ hasPermission(\'qla:don-khoi-kien\', \'tao\') cho POST, \'sua\' cho PUT, \'xoa\' cho DELETE.',
+    uocTinh: '3 giờ',
+    verify: 'Test với token thiếu quyền → tất cả 13 endpoints phải trả 403. Test với token đúng quyền → hoạt động bình thường.'
+  },
+  H5: {
+    title: 'GET /vu-an/{idVuAn}/thu-ly thiếu kiểm tra quyền xem vụ án',
+    vanDe: 'Endpoint truy vấn thông tin thụ lý vụ án không kiểm tra xem user có thuộc tòa án phụ trách vụ án đó không. Mọi user đã đăng nhập đều xem được.',
+    nguyCo: 'Cán bộ tòa án ở tỉnh A có thể xem thông tin nhạy cảm của vụ án đang xét xử tại tòa tỉnh B — bao gồm thông tin bị cáo, nạn nhân, chứng cứ, và tiến trình xét xử.',
+    fix: 'Thêm @ReadDataPermission annotation và @PreAuthorize vào method GET /vu-an/{idVuAn}/thu-ly. Đảm bảo filter theo maToaAn của user từ UserPermissionContext.',
+    uocTinh: '30 phút',
+    verify: 'Đăng nhập với user tòa án A, gọi API với idVuAn thuộc tòa án B → phải nhận 403 hoặc empty result.'
+  },
+  H6: {
+    title: 'TongDatController — endpoints write thiếu xác thực quyền',
+    vanDe: 'Controller quản lý tống đạt (giao/nhận văn bản tư pháp chính thức như giấy triệu tập, quyết định) có các API ghi không được bảo vệ bởi @PreAuthorize.',
+    nguyCo: 'Attacker có thể giả mạo biên bản tống đạt văn bản pháp lý — ảnh hưởng đến hiệu lực pháp lý của thủ tục tố tụng. Ví dụ: giả mạo biên bản đã tống đạt giấy triệu tập trong khi thực tế chưa tống đạt.',
+    fix: 'Thêm @PreAuthorize vào các method POST/PUT/DELETE trong TongDatController.java. Kiểm tra quyền tống đạt (qla:tong-dat:sua) và đảm bảo chỉ người có thẩm quyền mới ghi nhận.',
+    uocTinh: '2 giờ',
+    verify: 'Gọi API xác nhận tống đạt với user không có quyền → phải nhận 403 Forbidden.'
+  },
+  H7: {
+    title: 'tha-service — toàn bộ write operations không có audit trail',
+    vanDe: 'Không có log ghi lại ai đã tạo, sửa, hoặc xóa quyết định thi hành án, phân công chấp hành viên, hoặc thụ lý đơn trong tha-service. AbstractAuditEntity chỉ lưu createdBy/updatedBy nhưng không ghi lại nội dung thay đổi.',
+    nguyCo: 'Cán bộ thi hành án có thể sửa quyết định thi hành án, thay đổi số tiền phải nộp, hoặc xóa bản ghi mà không để lại bất kỳ dấu vết nào — không thể phát hiện hoặc truy vết vi phạm, không đáp ứng yêu cầu thanh tra.',
+    fix: 'Tạo @Aspect AuditLog ghi vào bảng audit_log riêng khi có write operation trên GiaiQuyetController, PhanCongController, ThuLyController. Lưu: userId, action, entityId, oldValue (JSON), newValue (JSON), timestamp, IP.',
+    uocTinh: '1 ngày',
+    verify: 'Thực hiện một thao tác ghi (ví dụ phân công chấp hành viên) → kiểm tra bảng audit_log trong DB có entry mới với đầy đủ thông tin.'
+  },
+  H8: {
+    title: 'Container k8s chạy với quyền root — nguy cơ leo thang đặc quyền',
+    vanDe: 'Các file Deployment YAML của k8s không có securityContext → container đang chạy với user root (UID 0). Nếu ứng dụng bị khai thác thành công, attacker sẽ có quyền root bên trong container.',
+    nguyCo: 'Với quyền root trong container, attacker có thể đọc mọi file cấu hình, credentials, và secrets được mount vào container. Kết hợp với lỗ hổng container escape → có thể truy cập node server vật lý và chiếm cả Kubernetes cluster.',
+    fix: 'Thêm vào tất cả Deployment YAML: securityContext: { runAsNonRoot: true, runAsUser: 1000, readOnlyRootFilesystem: true, allowPrivilegeEscalation: false }. Cần test để đảm bảo app vẫn chạy đúng sau khi bật readOnlyRootFilesystem.',
+    uocTinh: '1–2 giờ',
+    verify: 'kubectl exec vào pod, chạy whoami → phải trả về user không phải root. kubectl describe pod → thấy securityContext đã được set.'
+  },
+  H9: {
+    title: 'Không có CPU/Memory limits trong k8s — nguy cơ từ chối dịch vụ nội bộ',
+    vanDe: 'Không có resource limits (CPU và RAM) cho các container trong k8s. Một service gặp lỗi hoặc bị tấn công có thể tiêu thụ toàn bộ tài nguyên của node server.',
+    nguyCo: 'Attacker gửi nhiều request nặng tới một service (ví dụ export báo cáo lớn hoặc tìm kiếm phức tạp) → service đó chiếm hết CPU → toàn bộ 393 tòa án mất kết nối đến hệ thống cùng lúc.',
+    fix: 'Thêm resources block vào tất cả Deployment YAML: requests: { cpu: "500m", memory: "512Mi" }, limits: { cpu: "2", memory: "2Gi" }. Điều chỉnh theo profile thực tế của từng service.',
+    uocTinh: '30 phút',
+    verify: 'kubectl describe pod → thấy Resources section có Limits và Requests. Dùng kubectl top pod để monitor mức tiêu thụ thực tế.'
+  },
+  H10: {
+    title: 'include-stacktrace: on_param — attacker xem được stack trace Java đầy đủ',
+    vanDe: 'Cấu hình application-prod.yml của qla-service có include-stacktrace: on_param. Khi gửi request kèm parameter ?trace=true, server trả về full Java stack trace bao gồm tên class, tên method, số dòng code, và đường dẫn file trên server.',
+    nguyCo: 'Attacker biết được cấu trúc code nội bộ, tên các class quan trọng (controller, service, repository), và đường dẫn file → giúp attacker nhắm mục tiêu chính xác hơn khi tấn công.',
+    fix: 'Trong file application-prod.yml của qla-service: đổi server.error.include-stacktrace: on_param thành server.error.include-stacktrace: never.',
+    uocTinh: '5 phút',
+    verify: 'Deploy prod config, gọi bất kỳ API nào kèm ?trace=true → response JSON không có field "trace" hoặc "stackTrace".'
+  },
+  H11: {
+    title: 'include-exception: true — response API lộ tên class Java Exception',
+    vanDe: 'Cấu hình tha-service có server.error.include-exception: true → mỗi lần API gặp lỗi, response JSON trả về field "exception" chứa tên class đầy đủ như "java.lang.NullPointerException" hoặc "org.springframework.dao.DataIntegrityViolationException".',
+    nguyCo: 'Attacker đọc được loại exception → biết được hành vi nội bộ của code (ví dụ biết rằng có NullPointerException ở một chỗ nào đó → tiếp tục probe để tìm cách khai thác).',
+    fix: 'Trong application.yml của tha-service: đổi server.error.include-exception: true thành server.error.include-exception: false.',
+    uocTinh: '2 phút',
+    verify: 'Trigger một lỗi có chủ ý (ví dụ gửi ID không tồn tại) → response JSON không có field "exception".'
+  },
+  H12: {
+    title: 'PheDuyetDeXuatController — 14 endpoints phê duyệt không có audit log',
+    vanDe: 'Controller quản lý phê duyệt đề xuất (quyết định tư pháp quan trọng như phê duyệt phương án thi hành án, chấp thuận miễn giảm...) có 14 endpoints nhưng không ghi log ai phê duyệt gì, khi nào, với nội dung gì.',
+    nguyCo: 'Không thể truy vết quá trình phê duyệt các quyết định tư pháp → không đáp ứng yêu cầu audit của cơ quan thanh tra, kiểm tra. Trong trường hợp xảy ra sai phạm (phê duyệt sai, phê duyệt không có thẩm quyền), không có bằng chứng để điều tra.',
+    fix: 'Mở rộng VanBanThaoTacLog để capture các sự kiện approve/reject. Tạo AuditAspect hoặc gọi trực tiếp trong service layer để ghi: userId, loại hành động (APPROVE/REJECT), entityId, lý do (nếu có), timestamp.',
+    uocTinh: '4 giờ',
+    verify: 'Thực hiện phê duyệt một đề xuất → kiểm tra bảng van_ban_thao_tac_log trong DB có entry mới với action=APPROVE và đầy đủ thông tin.'
+  },
+  H13: {
+    title: 'AES-ECB mode — mã hóa mật khẩu có thể bị phân tích pattern',
+    vanDe: 'Frontend mã hóa mật khẩu trước khi gửi lên server bằng AES-ECB mode (utils/aes.ts dòng 7). ECB (Electronic Codebook) là mode không an toàn: cùng plaintext luôn tạo ra cùng ciphertext, cho phép attacker phát hiện pattern mà không cần decrypt.',
+    nguyCo: 'Attacker nghe lén traffic có thể phát hiện hai user dùng cùng mật khẩu (cùng ciphertext). Có thể thực hiện replay attack với ciphertext đã capture mà không cần biết plaintext. Đặc biệt nguy hiểm vì đây là hệ thống của cán bộ tư pháp.',
+    fix: 'Chuyển sang AES-GCM mode trong utils/aes.ts: sinh random IV (12 bytes) bằng crypto.getRandomValues() mỗi lần encrypt, đưa IV vào đầu ciphertext. Server-side cần cập nhật tương ứng để extract IV trước khi decrypt.',
+    uocTinh: '3 giờ',
+    verify: 'Mã hóa cùng một chuỗi mật khẩu hai lần → hai kết quả phải khác nhau (do random IV). Dùng script Python để decode và verify format IV+ciphertext đúng.'
+  },
+  H14: {
+    title: 'VITE_CLIENT_SECRET nhúng vào JavaScript bundle — bất kỳ ai cũng đọc được',
+    vanDe: 'Biến môi trường VITE_CLIENT_SECRET được Vite tự động nhúng vào file JavaScript khi build production (main.tsx dòng 48). Mọi biến có prefix VITE_ đều trở thành public trong JS bundle — bất kỳ ai cũng có thể xem bằng cách mở browser DevTools → Sources và tìm kiếm chuỗi.',
+    nguyCo: 'OAuth2 client_secret bị lộ công khai → attacker sử dụng client_secret đó để giả mạo ứng dụng qla-webapp, thực hiện OAuth2 flow trái phép, tạo token truy cập hệ thống mà không qua giao diện chính thống.',
+    fix: 'Không bao giờ đặt secrets vào biến VITE_*. Tạo server-side proxy endpoint (ví dụ /api/auth/callback) để xử lý OAuth2 token exchange — client chỉ gửi authorization code, server dùng client_secret để đổi lấy token và trả về cho client dưới dạng httpOnly cookie.',
+    uocTinh: '1 ngày',
+    verify: 'Build production, mở file JS trong dist/, tìm kiếm chuỗi client_secret hoặc giá trị của secret → không được tìm thấy.'
+  },
+  H15: {
+    title: 'OIDC token lưu localStorage — JavaScript độc có thể đánh cắp',
+    vanDe: 'Token đăng nhập (access_token và refresh_token) được lưu trong localStorage của browser (auth-config.ts dòng 56). Mọi đoạn JavaScript chạy trên trang đều có thể đọc localStorage bằng một lệnh đơn giản.',
+    nguyCo: 'Nếu có lỗ hổng XSS (như H19 — quill CVE-2024-27291), script độc có thể chạy trong browser của thẩm phán/chánh án và đọc token từ localStorage → chiếm hoàn toàn phiên đăng nhập của tài khoản cấp cao mà không cần biết mật khẩu.',
+    fix: 'Chuyển sang lưu token trong httpOnly cookie (loại cookie mà JavaScript không thể đọc được — chỉ browser gửi tự động trong mỗi request). Cần cập nhật auth-config.ts và server-side để set/read cookie đúng cách với flags: HttpOnly, Secure, SameSite=Strict.',
+    uocTinh: '1–2 ngày',
+    verify: 'Sau khi đăng nhập, mở DevTools Console, gõ localStorage.getItem("token") → phải trả về null. Kiểm tra Cookies tab → thấy token được lưu trong httpOnly cookie.'
+  },
+  H16: {
+    title: '~20+ API endpoints nhận dữ liệu mà không validate format/range',
+    vanDe: 'Khoảng hơn 20 API endpoints trong qla-service và tha-service nhận @RequestBody nhưng không có @Valid annotation → không validate format, range, độ dài, hoặc sự hiện diện của các field bắt buộc trước khi xử lý.',
+    nguyCo: 'Có thể gửi giá trị null cho field bắt buộc, chuỗi cực dài gây buffer overflow trong logic xử lý, hoặc giá trị ngoài range cho phép. Kết hợp với H17 (e.getMessage() lộ ra response) → attacker probe được logic nội bộ.',
+    fix: 'Thêm @Valid trước @RequestBody trong tất cả controller methods. Thêm validation annotations vào DTO fields: @NotNull, @NotBlank, @Size(max=255), @Pattern(regexp=...) cho CCCD/SĐT, @Min/@Max cho số nguyên.',
+    uocTinh: '4 giờ',
+    verify: 'Gửi request với field bắt buộc để trống → phải nhận 400 Bad Request với message mô tả field nào sai. Gửi chuỗi 10000 ký tự → phải nhận 400 nếu có giới hạn độ dài.'
+  },
+  H17: {
+    title: 'e.getMessage() trả về trực tiếp trong HTTP response — lộ thông tin hệ thống',
+    vanDe: 'FileController.java dòng 88 trả về e.getMessage() trực tiếp trong response khi xảy ra exception khi xử lý file. getMessage() có thể chứa đường dẫn file trên server, tên class nội bộ, thông tin cấu hình, hoặc thông tin database.',
+    nguyCo: 'Attacker cố ý trigger lỗi (ví dụ upload file tên đặc biệt) → đọc được đường dẫn thư mục server, cấu hình storage, hoặc thông tin về môi trường → thu thập thông tin cho các cuộc tấn công tiếp theo.',
+    fix: 'Thay e.getMessage() bằng message chung "Lỗi xử lý file, vui lòng thử lại" trong response. Ghi log chi tiết e.getMessage() ở server-side với log level ERROR để vẫn có thể debug.',
+    uocTinh: '30 phút',
+    verify: 'Upload file với tên chứa ký tự đặc biệt hoặc đường dẫn không hợp lệ → response chỉ hiện message chung, không có thông tin kỹ thuật.'
+  },
+  H18: {
+    title: '.gitignore thiếu rules loại trừ file .env — developer có thể commit nhầm secret',
+    vanDe: '.gitignore của qla-webapp không có rules loại trừ .env.local, .env.production.local và các biến thể khác. Developer có thể vô tình chạy git add . rồi commit các file env chứa secrets lên repository.',
+    nguyCo: 'Nếu developer commit nhầm .env.local chứa CLIENT_SECRET, API keys, hoặc database passwords → secret đó tồn tại vĩnh viễn trong git history kể cả sau khi xóa file (cần purge history mới xóa được).',
+    fix: 'Thêm vào qla-webapp/.gitignore: .env, .env.local, .env.*.local, .env.production, .env.staging. Giữ lại .env.example (không chứa giá trị thật). Chạy git check-ignore để verify.',
+    uocTinh: '5 phút',
+    verify: 'git check-ignore -v .env.local → phải hiện dòng .gitignore rule tương ứng. git status với .env.local tồn tại → file phải ở dạng ignored, không xuất hiện trong untracked files.'
+  },
+  H19: {
+    title: 'quill@1.3.7 — CVE-2024-27291 CVSS 9.0 — lỗ hổng XSS trong soạn thảo văn bản',
+    vanDe: 'Thư viện quill@1.3.7 (dùng trong các màn hình soạn thảo văn bản pháp lý như đơn, biên bản, quyết định) có lỗ hổng XSS nghiêm trọng. Attacker có thể nhúng JavaScript độc vào nội dung văn bản thông qua clipboard paste hoặc nhập liệu.',
+    nguyCo: 'Công chức nhập nội dung độc vào một biên bản/quyết định. Khi thẩm phán hoặc chánh án mở văn bản đó để phê duyệt, script tự động chạy trong browser của họ — có thể kết hợp với H15 (token trong localStorage) để đánh cắp token cấp cao và chiếm tài khoản.',
+    fix: 'Thay thế quill bằng @tiptap/react (đã có sẵn trong dependencies của project, chỉ cần refactor component). @tiptap có sanitize nội dung mặc định và đang được maintain tích cực. Cần refactor tất cả màn hình đang dùng quill.',
+    uocTinh: '3–5 ngày (refactor toàn bộ màn hình dùng quill)',
+    verify: 'Nhập <script>alert(document.cookie)</script> vào editor → không thấy alert khi lưu và mở lại. Chạy npm audit → không còn CVE-2024-27291.'
+  },
+  H20: {
+    title: 'pdfjs-dist@3.4.120 — CVE-2024-4367 CVSS 8.8 — RCE khi mở PDF độc',
+    vanDe: 'Thư viện pdfjs-dist@3.4.120 (dùng để xem file PDF biên bản, quyết định trong trình duyệt) có lỗ hổng cho phép thực thi JavaScript tùy ý thông qua file PDF độc hại. Lỗ hổng nằm trong cách xử lý font trong PDF.',
+    nguyCo: 'Attacker upload file PDF độc vào hệ thống (ví dụ dưới danh nghĩa biên bản tố tụng). Khi cán bộ/thẩm phán mở PDF trong trình duyệt, JavaScript từ file PDF tự chạy → có thể đánh cắp token, thực hiện hành động trái phép. Đặc biệt nguy hiểm vì hệ thống tòa án có rất nhiều file PDF.',
+    fix: 'Upgrade pdfjs-dist lên version 4.x (đã vá CVE-2024-4367). Chạy: pnpm update pdfjs-dist@latest. Kiểm tra xem component hiển thị PDF có cần điều chỉnh API do breaking changes trong v4 không.',
+    uocTinh: '2–4 giờ (upgrade và test hiển thị PDF)',
+    verify: 'pnpm audit → không còn CVE-2024-4367. Mở các loại PDF khác nhau trong hệ thống → hiển thị đúng, không có lỗi JavaScript console.'
+  },
+  H21: {
+    title: 'crypto-js@4.2.0 — CVE-2023-46233 CVSS 9.1 — PBKDF2 yếu hơn tuyên bố',
+    vanDe: 'Thư viện crypto-js@4.2.0 có lỗ hổng trong implementation của PBKDF2 (hàm dẫn xuất key từ mật khẩu). Số vòng lặp thực tế thấp hơn tuyên bố → mật khẩu được mã hóa bằng thư viện này có thể bị crack nhanh hơn dự kiến.',
+    nguyCo: 'Nếu database bị rò rỉ, hash mật khẩu của cán bộ tòa án có thể bị crack nhanh hơn nhiều so với thông thường. Kết hợp với việc nhiều cán bộ có thể dùng mật khẩu yếu → rủi ro chiếm tài khoản hàng loạt.',
+    fix: 'Chuyển sang sử dụng Web Crypto API native của browser (window.crypto.subtle) thay cho crypto-js — không cần thư viện ngoài, được implement đúng chuẩn bởi browser. Hoặc nếu cần server-side: dùng bcrypt/argon2 thay PBKDF2.',
+    uocTinh: '1 ngày',
+    verify: 'pnpm audit → không còn CVE-2023-46233. Review code không còn import từ crypto-js. Test chức năng mã hóa/giải mã vẫn hoạt động đúng.'
+  },
+  H22: {
+    title: 'Oracle DB IP hardcoded trong application-staging.yml — lộ địa chỉ hạ tầng',
+    vanDe: 'File application-staging.yml trong git repository chứa địa chỉ IP staging database Oracle 10.1.88.13:1521/PDB1. Bất kỳ ai có quyền đọc repository (developer, CI/CD system, git hosting) đều biết địa chỉ DB staging.',
+    nguyCo: 'Nếu kết hợp với C12 (Oracle password lộ trong git) → attacker trên mạng nội bộ có thể kết nối trực tiếp vào Oracle DB staging, đọc/sửa dữ liệu mà không qua application layer. Hạ tầng staging thường ít được bảo vệ hơn production.',
+    fix: 'Thay IP hardcode bằng environment variable: spring.datasource.url: ${DB_URL:jdbc:oracle:thin:@localhost:1521/pdb1}. Đặt giá trị thật trong k8s Secret hoặc biến môi trường CI/CD, không commit vào git.',
+    uocTinh: '30 phút',
+    verify: 'grep -r "10.1.88" Source/ → không tìm thấy kết quả. App khởi động thành công khi DB_URL được set qua environment variable.'
+  },
+  H23: {
+    title: 'Oracle JDBC driver version mismatch — ojdbc10 dùng với Oracle cần ojdbc11',
+    vanDe: 'qla-service trong pom.xml sử dụng com.oracle.database.jdbc:ojdbc10 nhưng Oracle DB server đang chạy phiên bản yêu cầu ojdbc11. Có sự không đồng bộ version giữa driver và server.',
+    nguyCo: 'Một số tính năng bảo mật mới của Oracle 19c/21c (như Oracle Advanced Security, network encryption, fine-grained auditing) có thể không hoạt động đúng với ojdbc10. Có thể gây lỗi kết nối ngẫu nhiên hoặc không rõ ràng trong môi trường production.',
+    fix: 'Đổi dependency trong pom.xml của qla-service: com.oracle.database.jdbc:ojdbc10 thành com.oracle.database.jdbc:ojdbc11 với version tương ứng. Chạy mvn clean package và test kết nối DB.',
+    uocTinh: '1 giờ',
+    verify: 'mvn clean package thành công. App khởi động và log không hiện JDBC driver version warning. Thực hiện một số truy vấn phức tạp → không có lỗi.'
+  },
+  H24: {
+    title: 'RestTemplate/OkHttpClient không có timeout — toàn bộ server có thể bị treo',
+    vanDe: 'Có 4 chỗ trong codebase tạo RestTemplate hoặc OkHttpClient không set connectTimeout và readTimeout. Nếu service bên ngoài (C06 SOAP, SSO, VNPT API) bị chậm hoặc không phản hồi, thread Java bị block vô thời hạn.',
+    nguyCo: 'SSO server chậm trong 30 giây → mọi request đăng nhập trong 30 giây đó bị treo → hết thread pool → toàn bộ 393 tòa án không thể đăng nhập. Đây là dạng Denial of Service gián tiếp thông qua upstream dependency.',
+    fix: 'Set timeout cho mỗi client: OkHttpClient.Builder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build(). Với RestTemplate: dùng HttpComponentsClientHttpRequestFactory và set ConnectionTimeout + ReadTimeout.',
+    uocTinh: '2 giờ',
+    verify: 'Dùng WireMock hoặc mock service trả delay 60 giây → request phải fail sau 30 giây với lỗi timeout, không bị block vô hạn.'
+  },
+  H25: {
+    title: 'Kafka không SSL/TLS — dữ liệu truyền qua mạng nội bộ không được mã hóa',
+    vanDe: 'Kafka broker tại 172.16.44.4:9092 kết nối qua plaintext (PLAINTEXT protocol, không SSL). Mọi message Kafka trao đổi giữa các service (thông báo, events nghiệp vụ tòa án) đều truyền dưới dạng văn bản thuần trên mạng nội bộ.',
+    nguyCo: 'Bất kỳ ai có thể capture traffic trên mạng nội bộ (kể cả từ một máy bị xâm nhập trong cùng mạng) đều đọc được toàn bộ messages Kafka — bao gồm thông báo về vụ án, quyết định thi hành án, và các sự kiện nghiệp vụ nhạy cảm.',
+    fix: 'Cấu hình Kafka với SSL: security.protocol=SSL, cung cấp ssl.keystore.location và ssl.truststore.location trong application.yml. Phối hợp với team Infrastructure để cấu hình SSL certificate cho Kafka broker.',
+    uocTinh: '2–3 ngày (cần cấu hình cả Kafka server và client)',
+    verify: 'Dùng Wireshark capture traffic trên Kafka port → dữ liệu phải encrypted (không đọc được). kafka-configs.sh --describe → thấy security.protocol=SSL.'
+  },
+  H26: {
+    title: 'Kafka Consumer drop message silently — mất dữ liệu không truy vết được',
+    vanDe: 'Khi Kafka consumer gặp exception khi xử lý message (ví dụ lỗi DB, lỗi nghiệp vụ), message đó bị bỏ qua hoàn toàn (drop) mà không có Dead Letter Topic. Không có alert, không có log đặc biệt, không có cơ chế retry.',
+    nguyCo: 'Thông báo thi hành án, sự kiện cập nhật trạng thái vụ án, hoặc phán quyết quan trọng có thể bị mất im lặng mà không ai biết → dữ liệu không nhất quán giữa các service, không thể điều tra vì không có DLT records.',
+    fix: 'Cấu hình Dead Letter Topic: spring.kafka.consumer.enable-auto-commit=false, thêm DefaultErrorHandler với DeadLetterPublishingRecoverer. Message lỗi sẽ được chuyển vào topic .DLT thay vì bị drop. Thêm alert khi có message vào DLT.',
+    uocTinh: '1 ngày',
+    verify: 'Producer gửi message, consumer throw exception có chủ ý → kiểm tra DLT topic (tên-topic.DLT) có message đó. Prometheus metric cho thấy consumer error count tăng và alert được kích hoạt.'
+  },
+  H27: {
+    title: 'Log ghi thông tin cá nhân của đương sự — vi phạm Nghị định 13/2023',
+    vanDe: 'Logger trong module xử lý XXTT (xác minh xử lý tranh chấp) ghi full payload request bao gồm email và số điện thoại của người tham gia xét xử (bị cáo, bị hại, nhân chứng) vào file log. Log file có thể được truy cập bởi nhiều người có quyền admin.',
+    nguyCo: 'Vi phạm Nghị định 13/2023/NĐ-CP về bảo vệ dữ liệu cá nhân — cơ quan có thể bị phạt hành chính. Thông tin cá nhân nhạy cảm của đương sự trong các vụ án bị lộ cho admin xem log, vi phạm quyền riêng tư.',
+    fix: 'Mask thông tin nhạy cảm trước khi ghi log: email → "a***@domain.com", số điện thoại → "****1234". Tạo utility class MaskUtils.maskEmail() và MaskUtils.maskPhone() để tái sử dụng. Tìm và thay thế tất cả chỗ log payload XXTT.',
+    uocTinh: '2 giờ',
+    verify: 'Trigger một request XXTT với email và SĐT thật → xem file log → email và SĐT phải xuất hiện dưới dạng masked. grep -r "log.*XXTT" → kiểm tra không còn log raw payload.'
+  },
+  H28: {
+    title: 'File upload không whitelist extension và không validate MIME type thực sự',
+    vanDe: 'API upload file chỉ kiểm tra kích thước file, không kiểm tra extension được phép (whitelist) và không validate MIME type thực sự của file. Attacker có thể đổi tên file .php thành .pdf hoặc tạo polyglot file (file vừa là ảnh hợp lệ vừa chứa code độc).',
+    nguyCo: 'Upload webshell (file .jsp đổi tên thành .docx) → nếu server có cấu hình sai cho phép serve uploaded files → Remote Code Execution. Hoặc upload file executable giả danh PDF → cán bộ tải về và chạy máy → malware lây lan trong mạng nội bộ tòa án.',
+    fix: 'Thêm vào FileController.java: (1) Whitelist extension: chỉ cho phép .pdf, .docx, .xlsx, .jpg, .png. (2) Validate MIME type bằng Apache Tika (tika.detect(file)) — không tin vào Content-Type header do client gửi. (3) Lưu file với tên ngẫu nhiên, không dùng tên file gốc.',
+    uocTinh: '3 giờ',
+    verify: 'Upload file .php → nhận 400 Bad Request. Upload file PNG đổi tên thành .pdf → Tika phát hiện là image/png → nhận 400. Upload file .pdf hợp lệ → thành công.'
+  }
+};
+
+function showDetail(id) {
+  const d = DETAIL_DATA[id];
+  if (!d) return;
+  const body = document.getElementById('detail-card-body');
+  body.innerHTML = [
+    '<span class="dc-id">' + id + '</span>',
+    '<div class="dc-title">' + d.title + '</div>',
+    '<div class="dc-section">',
+      '<div class="dc-section-label red">🔴 Vấn đề</div>',
+      '<div class="dc-section-val">' + d.vanDe + '</div>',
+    '</div>',
+    '<div class="dc-section">',
+      '<div class="dc-section-label amber">⚠️ Nguy cơ</div>',
+      '<div class="dc-section-val">' + d.nguyCo + '</div>',
+    '</div>',
+    '<div class="dc-section">',
+      '<div class="dc-section-label blue">🔧 Cách fix</div>',
+      '<div class="dc-section-val">' + d.fix + '</div>',
+    '</div>',
+    '<div class="dc-section">',
+      '<div class="dc-section-label purple">⏱️ Ước tính</div>',
+      '<div class="dc-section-val"><span class="dc-time">' + d.uocTinh + '</span></div>',
+    '</div>',
+    '<div class="dc-section">',
+      '<div class="dc-section-label green">✅ Cách verify</div>',
+      '<div class="dc-section-val">' + d.verify + '</div>',
+    '</div>'
+  ].join('');
+  document.getElementById('detail-overlay').classList.add('open');
+}
+
+function closeDetail() {
+  document.getElementById('detail-overlay').classList.remove('open');
+}
+
+document.getElementById('detail-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeDetail();
+});
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeDetail();
+});
 </script>
+
+<!-- DETAIL MODAL OVERLAY -->
+<div id="detail-overlay">
+  <div id="detail-card">
+    <button class="dc-close" onclick="closeDetail()">&#x2715;</button>
+    <div id="detail-card-body"></div>
+  </div>
+</div>
+
 </body>
 </html>
